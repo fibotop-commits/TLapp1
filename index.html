@@ -676,6 +676,8 @@ input,textarea,select{border-radius:14px !important}
         <div class="fg"><label>Giờ giao</label><input type="time" id="fTime"></div>
         <div class="fg"><label>Size bánh</label><input type="text" id="fSize" placeholder="VD: 14cm, 16cm..."></div>
         <div class="fg"><label>Giá bánh (nghìn đ)</label><input type="number" id="fCake" placeholder="VD: 400" oninput="calc()"></div>
+        <div class="fg"><label>Vị cốt bánh</label><input type="text" id="fCakeBase" placeholder="VD: Socola, Matcha, Vani..."></div>
+        <div class="fg"><label>Giá cốt bánh (nghìn đ)</label><input type="number" id="fCakeBasePrice" placeholder="VD: 30" oninput="calc()"></div>
         <div class="fg"><label>Giá phụ kiện (nghìn đ)</label><input type="number" id="fAcc" placeholder="VD: 50" oninput="calc()"></div>
         <div class="fg"><label>Phụ kiện</label><input type="text" id="fAccDesc" placeholder="Mô tả phụ kiện..."></div>
         <div class="fg"><label>Giá ship (nghìn đ)</label><input type="number" id="fShip" placeholder="VD: 30" oninput="calc()"></div>
@@ -696,9 +698,9 @@ input,textarea,select{border-radius:14px !important}
   </div>
 
   <div class="tw">
-    <table style="min-width:960px">
-      <colgroup><col style="width:38px"><col style="width:65px"><col style="width:76px"><col style="width:86px"><col style="width:76px"><col style="width:105px"><col style="width:96px"><col style="width:76px"><col style="width:96px"><col style="width:96px"><col style="width:88px"><col style="width:120px"><col style="width:105px"><col style="width:50px"></colgroup>
-      <thead><tr><th>STT</th><th>Giờ giao</th><th>Size bánh</th><th>Giá bánh</th><th>Giá PK</th><th>Phụ kiện</th><th>Tổng (bánh+PK)</th><th>Giá ship</th><th>Tổng cộng</th><th>Tên khách</th><th>SĐT</th><th>Địa chỉ</th><th>Ghi chú</th><th class="act-h"></th></tr></thead>
+    <table style="min-width:1120px">
+      <colgroup><col style="width:38px"><col style="width:65px"><col style="width:76px"><col style="width:86px"><col style="width:100px"><col style="width:90px"><col style="width:76px"><col style="width:105px"><col style="width:96px"><col style="width:76px"><col style="width:96px"><col style="width:96px"><col style="width:88px"><col style="width:120px"><col style="width:105px"><col style="width:50px"></colgroup>
+      <thead><tr><th>STT</th><th>Giờ giao</th><th>Size bánh</th><th>Giá bánh</th><th>Vị cốt</th><th>Giá cốt</th><th>Giá PK</th><th>Phụ kiện</th><th>Tổng (bánh+PK)</th><th>Giá ship</th><th>Tổng cộng</th><th>Tên khách</th><th>SĐT</th><th>Địa chỉ</th><th>Ghi chú</th><th class="act-h"></th></tr></thead>
       <tbody id="tbody"></tbody><tfoot id="tfoot"></tfoot>
     </table>
   </div>
@@ -1163,9 +1165,9 @@ async function parseChat(){
     if(!res.ok)throw new Error('HTTP '+res.status);
     const data=await res.json();if(!data.ok)throw new Error(data.error||'Lỗi phân tích');
     const o=data.order;
-    if(o.time)$('fTime').value=o.time;if(o.size)$('fSize').value=o.size;if(o.cakePrice)$('fCake').value=o.cakePrice;if(o.accPrice)$('fAcc').value=o.accPrice;if(o.acc)$('fAccDesc').value=o.acc;if(o.ship)$('fShip').value=o.ship;if(o.name)$('fName').value=o.name;if(o.phone)$('fPhone').value=o.phone;if(o.addr)$('fAddr').value=o.addr;if(o.note)$('fNote').value=o.note;
+    if(o.time)$('fTime').value=o.time;if(o.size)$('fSize').value=o.size;if(o.cakePrice)$('fCake').value=o.cakePrice;if(o.cakeBase)$('fCakeBase').value=o.cakeBase;if(o.cakeBasePrice)$('fCakeBasePrice').value=o.cakeBasePrice;if(o.accPrice)$('fAcc').value=o.accPrice;if(o.acc)$('fAccDesc').value=o.acc;if(o.ship)$('fShip').value=o.ship;if(o.name)$('fName').value=o.name;if(o.phone)$('fPhone').value=o.phone;if(o.addr)$('fAddr').value=o.addr;if(o.note)$('fNote').value=o.note;calc();
     calc();if(!formOpen){formOpen=true;$('fbody').style.display='';$('fchev').style.transform='';}
-    const parts=[o.name&&`<b>👤</b> ${esc(o.name)}`,o.phone&&`<b>📞</b> ${esc(o.phone)}`,o.size&&`<b>🎂</b> ${esc(o.size)}`,o.cakePrice&&`<b>💰</b> ${o.cakePrice}k`,o.time&&`<b>🕐</b> ${esc(o.time)}`].filter(Boolean);
+    const parts=[o.name&&`<b>👤</b> ${esc(o.name)}`,o.phone&&`<b>📞</b> ${esc(o.phone)}`,o.size&&`<b>🎂</b> ${esc(o.size)}`,o.cakeBase&&`<b>🍰 Cốt</b> ${esc(o.cakeBase)}`,o.cakeBasePrice&&`<b>💰 Giá cốt</b> ${o.cakeBasePrice}k`,o.cakePrice&&`<b>💰</b> ${o.cakePrice}k`,o.time&&`<b>🕐</b> ${esc(o.time)}`].filter(Boolean);
     $('aiResult').innerHTML=`<div class="ai-ok">✅ <b>AI đã điền xong!</b> ${parts.join(' · ')}<br><span style="color:var(--cm);font-size:11px">↓ Kiểm tra lại form rồi bấm <b>Thêm đơn</b>.</span></div>`;
     $('fcard').scrollIntoView({behavior:'smooth',block:'start'});toast('✓ AI đã phân tích và điền form!');
   }catch(e){$('aiResult').innerHTML=`<div class="ai-err"><i class="ti ti-alert-triangle"></i> ${esc(e.message)}</div>`;toast('Lỗi AI: '+e.message,true);}
@@ -1298,10 +1300,10 @@ function clearFixedImg(type,index){
 function calcFixed(){$('fixedTotal').textContent=fmt((n($('fRent').value)+n($('fElec').value)+n($('fWater').value)+n($('fSalary').value))*1000);}
 
 /* ── ORDER FORM ── */
-function calc(){const c=n($('fCake').value)*1000,a=n($('fAcc').value)*1000,s=n($('fShip').value)*1000;$('aSum').textContent=fmt(c+a);$('aTot').textContent=fmt(c+a+s);}
+function calc(){const c=n($('fCake').value)*1000,b=n($('fCakeBasePrice').value)*1000,a=n($('fAcc').value)*1000,s=n($('fShip').value)*1000;$('aSum').textContent=fmt(c+b+a);$('aTot').textContent=fmt(c+b+a+s);}
 
 function updateMetrics(orders){
-  const cake=orders.reduce((s,o)=>s+n(o.cakePrice)+n(o.accPrice),0);
+  const cake=orders.reduce((s,o)=>s+n(o.cakePrice)+n(o.cakeBasePrice)+n(o.accPrice),0);
   const ship=orders.reduce((s,o)=>s+n(o.ship),0);
   animateMetric($('mCount'),orders.length,fmtCount,400);
   animateMetric($('mCake'),cake,fmt,500);
@@ -1316,10 +1318,10 @@ function setMetricsLoading(){
 function updateFormLock(){$('pastNotice').style.display='none';$('btnSub').disabled=false;}
 
 function renderTable(){
-  if(!currentOrders.length){$('tbody').innerHTML=`<tr><td colspan="14" class="es"><i class="ti ti-clipboard-list" style="font-size:24px;display:block;margin:0 auto 8px"></i>Chưa có đơn nào</td></tr>`;$('tfoot').innerHTML='';return;}
-  $('tbody').innerHTML=currentOrders.map((o,i)=>{const sum=n(o.cakePrice)+n(o.accPrice),tot=sum+n(o.ship);const isTemp=String(o.id).startsWith('_tmp');return`<tr ${editId===o.id?'class="hi"':''} style="${isTemp?'opacity:.55':''}"><td>${i+1}</td><td>${esc(o.time)}</td><td>${esc(o.size)}</td><td>${fmt(o.cakePrice)}</td><td>${fmt(o.accPrice)}</td><td title="${esc(o.acc)}">${esc(o.acc)}</td><td class="red">${fmt(sum)}</td><td>${fmt(o.ship)}</td><td class="red">${fmt(tot)}</td><td title="${esc(o.name)}">${esc(o.name)}</td><td>${esc(o.phone)}</td><td title="${esc(o.addr)}">${esc(o.addr)}</td><td title="${esc(o.note)}">${esc(o.note)}</td><td class="act">${isTemp?'<span class="sk"></span>':(`<button class="abtn e" onclick="startEdit('${o.id}')"><i class="ti ti-pencil"></i></button><button class="abtn d" onclick="delOrder('${o.id}')"><i class="ti ti-trash"></i></button>`)}</td></tr>`;}).join('');
-  const tC=currentOrders.reduce((s,o)=>s+n(o.cakePrice)+n(o.accPrice),0),tS=currentOrders.reduce((s,o)=>s+n(o.ship),0);
-  $('tfoot').innerHTML=`<tr class="trow"><td colspan="6" style="text-align:right">TỔNG</td><td>${fmt(tC)}</td><td>${fmt(tS)}</td><td>${fmt(tC+tS)}</td><td colspan="5"></td></tr>`;
+  if(!currentOrders.length){$('tbody').innerHTML=`<tr><td colspan="16" class="es"><i class="ti ti-clipboard-list" style="font-size:24px;display:block;margin:0 auto 8px"></i>Chưa có đơn nào</td></tr>`;$('tfoot').innerHTML='';return;}
+  $('tbody').innerHTML=currentOrders.map((o,i)=>{const sum=n(o.cakePrice)+n(o.cakeBasePrice)+n(o.accPrice),tot=sum+n(o.ship);const isTemp=String(o.id).startsWith('_tmp');return`<tr ${editId===o.id?'class="hi"':''} style="${isTemp?'opacity:.55':''}"><td>${i+1}</td><td>${esc(o.time)}</td><td>${esc(o.size)}</td><td>${fmt(o.cakePrice)}</td><td>${esc(o.cakeBase||'')}</td><td>${fmt(o.cakeBasePrice)}</td><td>${fmt(o.accPrice)}</td><td title="${esc(o.acc)}">${esc(o.acc)}</td><td class="red">${fmt(sum)}</td><td>${fmt(o.ship)}</td><td class="red">${fmt(tot)}</td><td title="${esc(o.name)}">${esc(o.name)}</td><td>${esc(o.phone)}</td><td title="${esc(o.addr)}">${esc(o.addr)}</td><td title="${esc(o.note)}">${esc(o.note)}</td><td class="act">${isTemp?'<span class="sk"></span>':(`<button class="abtn e" onclick="startEdit('${o.id}')"><i class="ti ti-pencil"></i></button><button class="abtn d" onclick="delOrder('${o.id}')"><i class="ti ti-trash"></i></button>`)}</td></tr>`;}).join('');
+  const tC=currentOrders.reduce((s,o)=>s+n(o.cakePrice)+n(o.cakeBasePrice)+n(o.accPrice),0),tS=currentOrders.reduce((s,o)=>s+n(o.ship),0);
+  $('tfoot').innerHTML=`<tr class="trow"><td colspan="8" style="text-align:right">TỔNG</td><td>${fmt(tC)}</td><td>${fmt(tS)}</td><td>${fmt(tC+tS)}</td><td colspan="5"></td></tr>`;
 }
 
 async function render(){
@@ -1337,21 +1339,21 @@ async function render(){
     return;
   }
   setMetricsLoading();
-  $('tbody').innerHTML=tblShimmer(14);$('tfoot').innerHTML='';
+  $('tbody').innerHTML=tblShimmer(16);$('tfoot').innerHTML='';
   try{
     const r=await apiSmart(pKey);
     if(!r.ok)throw new Error(r.error);
     currentOrders=r.orders||[];
     renderTable();updateMetrics(currentOrders);
   }catch(e){
-    $('tbody').innerHTML=`<tr><td colspan="14" class="es">⚠️ ${esc(e.message)}</td></tr>`;
+    $('tbody').innerHTML=`<tr><td colspan="16" class="es">⚠️ ${esc(e.message)}</td></tr>`;
     updateMetrics([]);toast('Lỗi: '+e.message,true);
   }
   updateFormLock();
 }
 
-function getForm(){return{time:$('fTime').value,size:$('fSize').value,cakePrice:n($('fCake').value)*1000,accPrice:n($('fAcc').value)*1000,acc:$('fAccDesc').value,ship:n($('fShip').value)*1000,name:$('fName').value,phone:$('fPhone').value,addr:$('fAddr').value,note:$('fNote').value};}
-function setForm(o){$('fTime').value=o.time||'';$('fSize').value=o.size||'';$('fCake').value=o.cakePrice?o.cakePrice/1000:'';$('fAcc').value=o.accPrice?o.accPrice/1000:'';$('fAccDesc').value=o.acc||'';$('fShip').value=o.ship?o.ship/1000:'';$('fName').value=o.name||'';$('fPhone').value=o.phone||'';$('fAddr').value=o.addr||'';$('fNote').value=o.note||'';calc();}
+function getForm(){return{time:$('fTime').value,size:$('fSize').value,cakePrice:n($('fCake').value)*1000,cakeBase:$('fCakeBase').value,cakeBasePrice:n($('fCakeBasePrice').value)*1000,accPrice:n($('fAcc').value)*1000,acc:$('fAccDesc').value,ship:n($('fShip').value)*1000,name:$('fName').value,phone:$('fPhone').value,addr:$('fAddr').value,note:$('fNote').value};}
+function setForm(o){$('fTime').value=o.time||'';$('fSize').value=o.size||'';$('fCake').value=o.cakePrice?o.cakePrice/1000:'';$('fCakeBase').value=o.cakeBase||'';$('fCakeBasePrice').value=o.cakeBasePrice?o.cakeBasePrice/1000:'';$('fAcc').value=o.accPrice?o.accPrice/1000:'';$('fAccDesc').value=o.acc||'';$('fShip').value=o.ship?o.ship/1000:'';$('fName').value=o.name||'';$('fPhone').value=o.phone||'';$('fAddr').value=o.addr||'';$('fNote').value=o.note||'';calc();}
 
 async function submitOrder(){
   const date=$('selDate').value, o={...getForm(),date};
@@ -1496,14 +1498,14 @@ async function doExportRange(){
 }
 async function buildExcel(results,titleLabel,filename){
   const hasAny=results.some(r=>r.orders.length);if(!hasAny){toast('Không có đơn nào!',true);return;}
-  const wb=new ExcelJS.Workbook(),ws=wb.addWorksheet('Đơn hàng');ws.columns=[{width:6},{width:12},{width:10},{width:12},{width:13},{width:13},{width:18},{width:16},{width:13},{width:17},{width:18},{width:14},{width:24},{width:20}];
+  const wb=new ExcelJS.Workbook(),ws=wb.addWorksheet('Đơn hàng');ws.columns=[{width:6},{width:12},{width:10},{width:12},{width:13},{width:16},{width:14},{width:13},{width:18},{width:16},{width:13},{width:17},{width:18},{width:14},{width:24},{width:20}];
   const xf=c=>({type:'pattern',pattern:'solid',fgColor:{argb:c}});const xn=(bold,argb,sz=11)=>({name:'Arial',bold,color:{argb},size:sz});const xal=(h='center',v='middle')=>({horizontal:h,vertical:v});
-  ws.mergeCells('A1:N1');const r1=ws.getRow(1);r1.height=26;const t1=r1.getCell(1);t1.value=`Đơn hàng Toulouse – ${titleLabel}`;t1.font=xn(true,'FFFFFFFF',13);t1.fill=xf('FF1F4E78');t1.alignment=xal();
-  const hdrs=['STT','Ngày','Giờ giao','Size bánh','Giá bánh','Giá PK','Phụ kiện','Tổng (bánh+PK)','Giá ship','Tổng cộng','Tên khách','SĐT','Địa chỉ','Ghi chú'];
+  ws.mergeCells('A1:P1');const r1=ws.getRow(1);r1.height=26;const t1=r1.getCell(1);t1.value=`Đơn hàng Toulouse – ${titleLabel}`;t1.font=xn(true,'FFFFFFFF',13);t1.fill=xf('FF1F4E78');t1.alignment=xal();
+  const hdrs=['STT','Ngày','Giờ giao','Size bánh','Giá bánh','Vị cốt bánh','Giá cốt bánh','Giá PK','Phụ kiện','Tổng (bánh+PK)','Giá ship','Tổng cộng','Tên khách','SĐT','Địa chỉ','Ghi chú'];
   const r2=ws.getRow(2);r2.height=20;hdrs.forEach((h,i)=>{const c=r2.getCell(i+1);c.value=h;c.font=xn(false,'FFFFFFFF');c.fill=xf('FF4472C4');c.alignment=xal();});
   let ri=3,gCake=0,gShip=0;
-  results.forEach(({date,orders})=>{if(!orders.length)return;const[y,mo,d]=date.split('-');const dC=orders.reduce((s,o)=>s+n(o.cakePrice)+n(o.accPrice),0),dS=orders.reduce((s,o)=>s+n(o.ship),0);gCake+=dC;gShip+=dS;ws.mergeCells(`A${ri}:N${ri}`);const dhr=ws.getRow(ri);dhr.height=18;const dhc=dhr.getCell(1);dhc.value=`Ngày ${d}/${mo}/${y}  (${orders.length} đơn)`;dhc.font=xn(true,'FF4A5E1C',11);dhc.fill=xf('FFE8EDD6');dhc.alignment={horizontal:'left',vertical:'middle'};ri++;orders.forEach((o,i)=>{const sum=n(o.cakePrice)+n(o.accPrice),tot=sum+n(o.ship);const rr=ws.getRow(ri);rr.height=17;[i+1,`${d}/${mo}/${y}`,o.time||'',o.size||'',n(o.cakePrice),n(o.accPrice),o.acc||'',sum,n(o.ship),tot,o.name||'',o.phone||'',o.addr||'',o.note||''].forEach((v,ci)=>{const cc=rr.getCell(ci+1);cc.value=v;cc.font=xn(false,(ci===7||ci===9)?'FFC00000':'FF000000');cc.fill=xf('FFFFFFFF');});ri++;});const sr=ws.getRow(ri);sr.height=15;const sv=Array(14).fill('');sv[6]=`Cộng ${d}/${mo}:`;sv[7]=dC;sv[8]=dS;sv[9]=dC+dS;sv.forEach((v,ci)=>{const cc=sr.getCell(ci+1);cc.value=v;cc.font=xn(true,'FF6B7A2E',10);cc.fill=xf('FFF5F7EE');if(ci===6)cc.alignment={horizontal:'right'};});ri++;});
-  const gr=ws.getRow(ri);gr.height=22;const gv=Array(14).fill('');gv[6]='TỔNG';gv[7]=gCake;gv[8]=gShip;gv[9]=gCake+gShip;gv.forEach((v,ci)=>{const cc=gr.getCell(ci+1);cc.value=v;cc.font=xn(true,'FFC00000',11);cc.fill=xf('FFC6E0B4');});
+  results.forEach(({date,orders})=>{if(!orders.length)return;const[y,mo,d]=date.split('-');const dC=orders.reduce((s,o)=>s+n(o.cakePrice)+n(o.cakeBasePrice)+n(o.accPrice),0),dS=orders.reduce((s,o)=>s+n(o.ship),0);gCake+=dC;gShip+=dS;ws.mergeCells(`A${ri}:P${ri}`);const dhr=ws.getRow(ri);dhr.height=18;const dhc=dhr.getCell(1);dhc.value=`Ngày ${d}/${mo}/${y}  (${orders.length} đơn)`;dhc.font=xn(true,'FF4A5E1C',11);dhc.fill=xf('FFE8EDD6');dhc.alignment={horizontal:'left',vertical:'middle'};ri++;orders.forEach((o,i)=>{const sum=n(o.cakePrice)+n(o.cakeBasePrice)+n(o.accPrice),tot=sum+n(o.ship);const rr=ws.getRow(ri);rr.height=17;[i+1,`${d}/${mo}/${y}`,o.time||'',o.size||'',n(o.cakePrice),o.cakeBase||'',n(o.cakeBasePrice),n(o.accPrice),o.acc||'',sum,n(o.ship),tot,o.name||'',o.phone||'',o.addr||'',o.note||''].forEach((v,ci)=>{const cc=rr.getCell(ci+1);cc.value=v;cc.font=xn(false,(ci===9||ci===11)?'FFC00000':'FF000000');cc.fill=xf('FFFFFFFF');});ri++;});const sr=ws.getRow(ri);sr.height=15;const sv=Array(16).fill('');sv[8]=`Cộng ${d}/${mo}:`;sv[9]=dC;sv[10]=dS;sv[11]=dC+dS;sv.forEach((v,ci)=>{const cc=sr.getCell(ci+1);cc.value=v;cc.font=xn(true,'FF6B7A2E',10);cc.fill=xf('FFF5F7EE');if(ci===8)cc.alignment={horizontal:'right'};});ri++;});
+  const gr=ws.getRow(ri);gr.height=22;const gv=Array(16).fill('');gv[8]='TỔNG';gv[9]=gCake;gv[10]=gShip;gv[11]=gCake+gShip;gv.forEach((v,ci)=>{const cc=gr.getCell(ci+1);cc.value=v;cc.font=xn(true,'FFC00000',11);cc.fill=xf('FFC6E0B4');});
   const buf=await wb.xlsx.writeBuffer();const blob=new Blob([buf],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=filename;a.click();URL.revokeObjectURL(url);toast(`✓ Đã xuất ${filename}`);
 }
 
@@ -1587,7 +1589,7 @@ async function renderDash(results,allCosts,fixedResult){
   const labels=[],revVals=[],costVals=[],costsByDate=buildCostsByDate(allCosts);
   results.forEach(({date,orders})=>{
     const d=parseInt(date.split('-')[2]);
-    const cake=orders.reduce((s,o)=>s+n(o.cakePrice)+n(o.accPrice),0);
+    const cake=orders.reduce((s,o)=>s+n(o.cakePrice)+n(o.cakeBasePrice)+n(o.accPrice),0);
     const ship=orders.reduce((s,o)=>s+n(o.ship),0);
     const dc=costsByDate[normDate(date)]||{price:0,adCost:0};
     totalOrders+=orders.length;gCake+=cake;gShip+=ship;
@@ -1638,7 +1640,7 @@ async function renderDash(results,allCosts,fixedResult){
   if(!dayRows.length){$('dashTable').innerHTML='<div class="dash-loading">Không có dữ liệu</div>';return;}
   $('dashTable').innerHTML=`<div style="overflow-x:auto;-webkit-overflow-scrolling:touch"><table class="dash-tbl" style="min-width:500px"><colgroup><col style="width:90px"><col style="width:50px"><col style="width:130px"><col style="width:110px"><col style="width:110px"><col style="width:140px"></colgroup><thead><tr><th>Ngày</th><th>Đơn</th><th>DT bánh+PK ★</th><th>Nhập hàng</th><th>CP QC</th><th>Lợi nhuận ★</th></tr></thead><tbody>${dayRows.map(({date,orders})=>{
     const d=parseInt(date.split('-')[2]);
-    const cake=orders.reduce((s,o)=>s+n(o.cakePrice)+n(o.accPrice),0);
+    const cake=orders.reduce((s,o)=>s+n(o.cakePrice)+n(o.cakeBasePrice)+n(o.accPrice),0);
     const dc=costsByDate[normDate(date)]||{price:0,adCost:0};
     const profit=cake-(dc.price+dc.adCost);
     return`<tr><td>${pad(d)}/${pad(dashM)}/${dashY}</td><td>${orders.length}</td><td>${fmt(cake)}</td><td>${dc.price?fmt(dc.price):'–'}</td><td>${dc.adCost?fmt(dc.adCost):'–'}</td><td style="${profit>=0?'color:#1A6B3A':'color:#A03020'};font-weight:600">${fmt(profit)}</td></tr>`;
@@ -1656,7 +1658,7 @@ async function exportDashExcel(){
   const tP=allCosts.reduce((s,c)=>s+n(c.price),0),tA=allCosts.reduce((s,c)=>s+n(c.adCost),0);
   const fR=fixedResult.ok?n(fixedResult.rent):0,fE=fixedResult.ok?n(fixedResult.elec):0,fW=fixedResult.ok?n(fixedResult.water):0;const fS=fixedResult.ok?n(fixedResult.salary):0;
   const totalFixed=fR+fE+fW+fS,totalOrders=results.reduce((s,r)=>s+r.orders.length,0);
-  const gCake=results.reduce((s,r)=>s+r.orders.reduce((ss,o)=>ss+n(o.cakePrice)+n(o.accPrice),0),0);
+  const gCake=results.reduce((s,r)=>s+r.orders.reduce((ss,o)=>ss+n(o.cakePrice)+n(o.cakeBasePrice)+n(o.accPrice),0),0);
   const gShip=results.reduce((s,r)=>s+r.orders.reduce((ss,o)=>ss+n(o.ship),0),0);
   const netProfit=gCake-tP-tA-totalFixed;
   const metrics=[['DOANH THU','FF1F4E78'],['Tổng đơn',totalOrders],['DT bánh + PK',fmt(gCake)],['Tổng DT (gồm ship)',fmt(gCake+gShip)],[' ',''],['CHI PHÍ','FFB85C1A'],['Nhập hàng',fmt(tP)],['Quảng cáo',fmt(tA)],['Cố định',fmt(totalFixed)],['Tổng chi phí',fmt(tP+tA+totalFixed)],[' ',''],['LỢI NHUẬN RÒNG (★ = DT bánh+PK - CP)',fmt(netProfit)]];
@@ -1664,7 +1666,7 @@ async function exportDashExcel(){
   ri++;const dh=ws.getRow(ri);dh.height=20;['Ngày','Số đơn','DT bánh+PK','Nhập hàng','CP QC','Lợi nhuận'].forEach((h,i)=>{const c=dh.getCell(i+1);c.value=h;c.font=xn(false,'FFFFFFFF');c.fill=xf('FF4472C4');c.alignment={horizontal:'center'};});ri++;
   const costsByDate=buildCostsByDate(allCosts);
   results.filter(r=>r.orders.length||costsByDate[normDate(r.date)]).forEach(({date,orders})=>{
-    const cake=orders.reduce((s,o)=>s+n(o.cakePrice)+n(o.accPrice),0);
+    const cake=orders.reduce((s,o)=>s+n(o.cakePrice)+n(o.cakeBasePrice)+n(o.accPrice),0);
     const dc=costsByDate[normDate(date)]||{price:0,adCost:0};const profit=cake-(dc.price+dc.adCost);
     const row=ws.getRow(ri);row.height=17;[date,orders.length,cake,dc.price||0,dc.adCost||0,profit].forEach((v,i)=>{const c=row.getCell(i+1);c.value=v;c.font=xn(false,i===5?(profit>=0?'FF15803D':'FFC00000'):'FF000000');c.fill=xf('FFFFFFFF');if(i===5)c.font.bold=true;});ri++;
   });
@@ -1694,13 +1696,13 @@ async function loadReport(){
 function renderReport(from,to){
   const costsByDate=buildCostsByDate(reportCosts);
   let gOrders=0,gCake=0,gShip=0;
-  reportData.forEach(({orders})=>{gOrders+=orders.length;gCake+=orders.reduce((s,o)=>s+n(o.cakePrice)+n(o.accPrice),0);gShip+=orders.reduce((s,o)=>s+n(o.ship),0);});
+  reportData.forEach(({orders})=>{gOrders+=orders.length;gCake+=orders.reduce((s,o)=>s+n(o.cakePrice)+n(o.cakeBasePrice)+n(o.accPrice),0);gShip+=orders.reduce((s,o)=>s+n(o.ship),0);});
   const totalGross=gCake+gShip,tP=reportCosts.reduce((s,c)=>s+n(c.price),0),tA=reportCosts.reduce((s,c)=>s+n(c.adCost),0);
   const totalFixed=Object.values(reportMonthFixeds).reduce((s,f)=>s+(f&&f.ok?n(f.rent)+n(f.elec)+n(f.water)+n(f.salary):0),0);
   const netProfit=gCake-tP-tA-totalFixed;
   const dayRows=reportData.filter(r=>r.orders.length||costsByDate[normDate(r.date)]);
-  const dayTable=dayRows.map(({date,orders})=>{const[y,mo,d]=date.split('-');const cake=orders.reduce((s,o)=>s+n(o.cakePrice)+n(o.accPrice),0);const ship=orders.reduce((s,o)=>s+n(o.ship),0);const dc=costsByDate[normDate(date)]||{price:0,adCost:0};const profit=cake-(dc.price+dc.adCost);return`<tr><td>${d}/${mo}/${y}</td><td>${orders.length}</td><td>${fmt(cake)}</td><td style="color:var(--indigo)">${ship?fmt(ship):'–'}</td><td>${dc.price?fmt(dc.price):'–'}</td><td>${dc.adCost?fmt(dc.adCost):'–'}</td><td style="${profit>=0?'color:#1A6B3A':'color:#A03020'};font-weight:600">${fmt(profit)}</td></tr>`;}).join('');
-  const orderRows=reportData.map(({date,orders})=>{if(!orders.length)return'';const[y,mo,d]=date.split('-');const dC=orders.reduce((s,o)=>s+n(o.cakePrice)+n(o.accPrice),0),dS=orders.reduce((s,o)=>s+n(o.ship),0);return`<tr class="day-hdr-row"><td colspan="9">📅 ${d}/${mo}/${y} — ${orders.length} đơn</td></tr>`+orders.map((o,i)=>{const sum=n(o.cakePrice)+n(o.accPrice),tot=sum+n(o.ship);return`<tr><td>${i+1}</td><td>${esc(o.time)}</td><td>${esc(o.size)}</td><td>${fmt(o.cakePrice)}</td><td>${fmt(o.accPrice)}</td><td class="red">${fmt(sum)}</td><td>${fmt(o.ship)}</td><td class="red">${fmt(tot)}</td><td title="${esc(o.name)}">${esc(o.name)}</td></tr>`;}).join('')+`<tr class="day-sub-row"><td colspan="5" style="text-align:right">↳ Cộng:</td><td>${fmt(dC)}</td><td>${fmt(dS)}</td><td>${fmt(dC+dS)}</td><td></td></tr>`;}).join('');
+  const dayTable=dayRows.map(({date,orders})=>{const[y,mo,d]=date.split('-');const cake=orders.reduce((s,o)=>s+n(o.cakePrice)+n(o.cakeBasePrice)+n(o.accPrice),0);const ship=orders.reduce((s,o)=>s+n(o.ship),0);const dc=costsByDate[normDate(date)]||{price:0,adCost:0};const profit=cake-(dc.price+dc.adCost);return`<tr><td>${d}/${mo}/${y}</td><td>${orders.length}</td><td>${fmt(cake)}</td><td style="color:var(--indigo)">${ship?fmt(ship):'–'}</td><td>${dc.price?fmt(dc.price):'–'}</td><td>${dc.adCost?fmt(dc.adCost):'–'}</td><td style="${profit>=0?'color:#1A6B3A':'color:#A03020'};font-weight:600">${fmt(profit)}</td></tr>`;}).join('');
+  const orderRows=reportData.map(({date,orders})=>{if(!orders.length)return'';const[y,mo,d]=date.split('-');const dC=orders.reduce((s,o)=>s+n(o.cakePrice)+n(o.cakeBasePrice)+n(o.accPrice),0),dS=orders.reduce((s,o)=>s+n(o.ship),0);return`<tr class="day-hdr-row"><td colspan="9">📅 ${d}/${mo}/${y} — ${orders.length} đơn</td></tr>`+orders.map((o,i)=>{const sum=n(o.cakePrice)+n(o.cakeBasePrice)+n(o.accPrice),tot=sum+n(o.ship);return`<tr><td>${i+1}</td><td>${esc(o.time)}</td><td>${esc(o.size)}</td><td>${fmt(o.cakePrice)}</td><td>${fmt(o.accPrice)}</td><td class="red">${fmt(sum)}</td><td>${fmt(o.ship)}</td><td class="red">${fmt(tot)}</td><td title="${esc(o.name)}">${esc(o.name)}</td></tr>`;}).join('')+`<tr class="day-sub-row"><td colspan="5" style="text-align:right">↳ Cộng:</td><td>${fmt(dC)}</td><td>${fmt(dS)}</td><td>${fmt(dC+dS)}</td><td></td></tr>`;}).join('');
   const costRows=reportCosts.length?reportCosts.map((c,i)=>{const d=normDate(c.date).split('-');return`<tr><td>${i+1}</td><td>${d[2]}/${d[1]}/${d[0]}</td><td>${esc(c.supplier)||'–'}</td><td>${esc(c.product)||'–'}</td><td class="red">${c.price?fmt(c.price):'–'}</td><td>${c.adCost?fmt(c.adCost):'–'}</td><td>${esc(c.note)||'–'}</td></tr>`;}).join(''):'<tr><td colspan="7" class="es">Không có chi phí nào</td></tr>';
   $('rptResult').innerHTML=`
   <div class="rpt-card">
@@ -1754,15 +1756,15 @@ async function exportReportExcel(){
     const wb=new ExcelJS.Workbook();const xf=c=>({type:'pattern',pattern:'solid',fgColor:{argb:c}});const xn=(bold,argb,sz=11)=>({name:'Arial',bold,color:{argb},size:sz});
     const ws1=wb.addWorksheet('Tổng hợp');ws1.columns=[{width:22},{width:16},{width:20},{width:16},{width:18},{width:18},{width:20}];
     ws1.mergeCells('A1:G1');const t1h=ws1.getRow(1).getCell(1);t1h.value=`Báo cáo tổng hợp Toulouse – ${from} → ${to}`;t1h.font=xn(true,'FFFFFFFF',13);t1h.fill=xf('FF1F4E78');t1h.alignment={horizontal:'center'};ws1.getRow(1).height=28;
-    const costsByDate=buildCostsByDate(reportCosts);let gOrders2=0,gCake2=0,gShip2=0;reportData.forEach(({orders})=>{gOrders2+=orders.length;gCake2+=orders.reduce((s,o)=>s+n(o.cakePrice)+n(o.accPrice),0);gShip2+=orders.reduce((s,o)=>s+n(o.ship),0);});
+    const costsByDate=buildCostsByDate(reportCosts);let gOrders2=0,gCake2=0,gShip2=0;reportData.forEach(({orders})=>{gOrders2+=orders.length;gCake2+=orders.reduce((s,o)=>s+n(o.cakePrice)+n(o.cakeBasePrice)+n(o.accPrice),0);gShip2+=orders.reduce((s,o)=>s+n(o.ship),0);});
     const tP2=reportCosts.reduce((s,c)=>s+n(c.price),0),tA2=reportCosts.reduce((s,c)=>s+n(c.adCost),0);
     const totalFixed2=Object.values(reportMonthFixeds).reduce((s,f)=>s+(f&&f.ok?n(f.rent)+n(f.elec)+n(f.water):0),0);
     const netProfit2=gCake2-tP2-tA2-totalFixed2;
     let ri=2;[['Tổng đơn',gOrders2],['DT bánh+PK (★ dùng tính LN)',gCake2],['Phí ship thu',gShip2],['Tổng nhập hàng',tP2],['Chi phí QC',tA2],['Chi phí cố định',totalFixed2],['Tổng chi phí',tP2+tA2+totalFixed2],['Lợi nhuận ròng ★',netProfit2]].forEach(([lbl,val])=>{const row=ws1.getRow(ri);row.height=20;row.getCell(1).value=lbl;row.getCell(1).font=xn(false,'FF333333');const vc=row.getCell(2);vc.value=val;vc.font=xn(true,lbl.startsWith('Lợi')?(netProfit2>=0?'FF15803D':'FFC00000'):lbl.includes('phí')||lbl.includes('nhập')?'FFC00000':lbl.includes('ship')?'FF5B5EA6':'FF1a1a0e');if(lbl.startsWith('Lợi'))vc.fill=xf(netProfit2>=0?'FFD1FAE5':'FFFCE8E6');ri++;});
     ri++;const dh=ws1.getRow(ri);dh.height=20;['Ngày','Số đơn','DT bánh+PK','Phí ship','Nhập hàng','CP QC','Lợi nhuận'].forEach((h,i)=>{const c=dh.getCell(i+1);c.value=h;c.font=xn(false,'FFFFFFFF');c.fill=xf('FF4472C4');});ri++;
-    reportData.filter(r=>r.orders.length||costsByDate[normDate(r.date)]).forEach(({date,orders})=>{const cake_=orders.reduce((s,o)=>s+n(o.cakePrice)+n(o.accPrice),0),ship_=orders.reduce((s,o)=>s+n(o.ship),0),dc=costsByDate[normDate(date)]||{price:0,adCost:0},profit_=cake_-(dc.price+dc.adCost);const row=ws1.getRow(ri);row.height=17;[date,orders.length,cake_,ship_||0,dc.price||0,dc.adCost||0,profit_].forEach((v,i)=>{const c=row.getCell(i+1);c.value=v;c.font=xn(false,i===6?(profit_>=0?'FF15803D':'FFC00000'):i===3?'FF5B5EA6':'FF000000');c.fill=xf('FFFFFFFF');if(i===6)c.font.bold=true;});ri++;});
+    reportData.filter(r=>r.orders.length||costsByDate[normDate(r.date)]).forEach(({date,orders})=>{const cake_=orders.reduce((s,o)=>s+n(o.cakePrice)+n(o.cakeBasePrice)+n(o.accPrice),0),ship_=orders.reduce((s,o)=>s+n(o.ship),0),dc=costsByDate[normDate(date)]||{price:0,adCost:0},profit_=cake_-(dc.price+dc.adCost);const row=ws1.getRow(ri);row.height=17;[date,orders.length,cake_,ship_||0,dc.price||0,dc.adCost||0,profit_].forEach((v,i)=>{const c=row.getCell(i+1);c.value=v;c.font=xn(false,i===6?(profit_>=0?'FF15803D':'FFC00000'):i===3?'FF5B5EA6':'FF000000');c.fill=xf('FFFFFFFF');if(i===6)c.font.bold=true;});ri++;});
     const tRow=ws1.getRow(ri);[`TỔNG`,'',gCake2,gShip2,tP2,tA2,netProfit2].forEach((v,i)=>{const c=tRow.getCell(i+1);c.value=v;c.font=xn(true,i===3?'FF5B5EA6':'FFC00000',11);c.fill=xf('FFC6E0B4');});
-    const ws2=wb.addWorksheet('Chi tiết đơn');ws2.columns=[{width:6},{width:12},{width:10},{width:12},{width:13},{width:13},{width:16},{width:13},{width:17},{width:18}];ws2.mergeCells('A1:J1');const t2h=ws2.getRow(1).getCell(1);t2h.value=`Chi tiết đơn hàng – ${from} → ${to}`;t2h.font=xn(true,'FFFFFFFF',12);t2h.fill=xf('FF1F4E78');t2h.alignment={horizontal:'center'};ws2.getRow(1).height=24;['STT','Ngày','Giờ','Size','Giá bánh','Giá PK','Tổng bánh+PK','Ship','Tổng cộng','Tên khách'].forEach((h,i)=>{const c=ws2.getRow(2).getCell(i+1);c.value=h;c.font=xn(false,'FFFFFFFF');c.fill=xf('FF4472C4');});ws2.getRow(2).height=18;let ri2=3;reportData.forEach(({date,orders})=>{if(!orders.length)return;const[y,mo,d]=date.split('-');orders.forEach((o,i)=>{const sum=n(o.cakePrice)+n(o.accPrice),tot=sum+n(o.ship);const row=ws2.getRow(ri2);row.height=16;[i+1,`${d}/${mo}/${y}`,o.time,o.size,n(o.cakePrice),n(o.accPrice),sum,n(o.ship),tot,o.name].forEach((v,ci)=>{const c=row.getCell(ci+1);c.value=v;c.font=xn(false,(ci===6||ci===8)?'FFC00000':'FF000000');c.fill=xf('FFFFFFFF');});ri2++;});});
+    const ws2=wb.addWorksheet('Chi tiết đơn');ws2.columns=[{width:6},{width:12},{width:10},{width:12},{width:13},{width:13},{width:16},{width:13},{width:17},{width:18}];ws2.mergeCells('A1:J1');const t2h=ws2.getRow(1).getCell(1);t2h.value=`Chi tiết đơn hàng – ${from} → ${to}`;t2h.font=xn(true,'FFFFFFFF',12);t2h.fill=xf('FF1F4E78');t2h.alignment={horizontal:'center'};ws2.getRow(1).height=24;['STT','Ngày','Giờ','Size','Giá bánh','Giá PK','Tổng bánh+PK','Ship','Tổng cộng','Tên khách'].forEach((h,i)=>{const c=ws2.getRow(2).getCell(i+1);c.value=h;c.font=xn(false,'FFFFFFFF');c.fill=xf('FF4472C4');});ws2.getRow(2).height=18;let ri2=3;reportData.forEach(({date,orders})=>{if(!orders.length)return;const[y,mo,d]=date.split('-');orders.forEach((o,i)=>{const sum=n(o.cakePrice)+n(o.cakeBasePrice)+n(o.accPrice),tot=sum+n(o.ship);const row=ws2.getRow(ri2);row.height=16;[i+1,`${d}/${mo}/${y}`,o.time,o.size,n(o.cakePrice),n(o.accPrice),sum,n(o.ship),tot,o.name].forEach((v,ci)=>{const c=row.getCell(ci+1);c.value=v;c.font=xn(false,(ci===6||ci===8)?'FFC00000':'FF000000');c.fill=xf('FFFFFFFF');});ri2++;});});
     const ws3=wb.addWorksheet('Chi tiết chi phí');ws3.columns=[{width:6},{width:12},{width:18},{width:22},{width:14},{width:14},{width:22}];ws3.mergeCells('A1:G1');const t3h=ws3.getRow(1).getCell(1);t3h.value=`Chi tiết chi phí – ${from} → ${to}`;t3h.font=xn(true,'FFFFFFFF',12);t3h.fill=xf('FFB85C1A');t3h.alignment={horizontal:'center'};ws3.getRow(1).height=24;['STT','Ngày','Đơn vị nhập','Tên sản phẩm','Giá nhập','CP QC','Ghi chú'].forEach((h,i)=>{const c=ws3.getRow(2).getCell(i+1);c.value=h;c.font=xn(false,'FFFFFFFF');c.fill=xf('FFB85C1A');});ws3.getRow(2).height=18;reportCosts.forEach((c,i)=>{const d=normDate(c.date).split('-');const row=ws3.getRow(i+3);row.height=16;[i+1,d[2]+'/'+d[1]+'/'+d[0],c.supplier,c.product,n(c.price),n(c.adCost),c.note].forEach((v,ci)=>{const cc=row.getCell(ci+1);cc.value=v;cc.font=xn(false,(ci===4||ci===5)?'FFC00000':'FF000000');cc.fill=xf('FFFFFFFF');});});
     const buf=await wb.xlsx.writeBuffer();const blob=new Blob([buf],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=`Toulouse_BaoCao_${from}_${to}.xlsx`;a.click();URL.revokeObjectURL(url);toast('✓ Đã xuất báo cáo (3 sheets)');
   }catch(e){toast('Lỗi: '+e.message,true);}
@@ -1816,7 +1818,7 @@ async function loadCRM() {
       orders.forEach(o => {
         const phone = String(o.phone || '').trim(); if (!phone) return; // Gom nhóm khách hàng tự động theo SĐT
         const name = String(o.name || 'Khách không tên').trim();
-        const spend = n(o.cakePrice) + n(o.accPrice);
+        const spend = n(o.cakePrice) + n(o.cakeBasePrice) + n(o.accPrice);
         
         if (!cMap[phone]) cMap[phone] = { phone, name, count: 0, spend: 0, first: date, last: date };
         
@@ -2009,7 +2011,7 @@ async function analyzeDashboardAI() {
   const oKey=new URLSearchParams({action:'getOrders',date}).toString();
   const cachedOrders=cGet(oKey);
   if(cachedOrders){currentOrders=cachedOrders.orders||[];renderTable();updateMetrics(currentOrders);}
-  else{setMetricsLoading();$('tbody').innerHTML=tblShimmer(14);}
+  else{setMetricsLoading();$('tbody').innerHTML=tblShimmer(16);}
   updateFormLock();
   try{
     const r=await api({action:'getDay',date});
@@ -2203,7 +2205,7 @@ if ('serviceWorker' in navigator) {
     const activeOrders = typeof currentOrders !== 'undefined' ? currentOrders : [];
     let orderDetail = "Chưa có đơn nào trong ngày này.";
     if (activeOrders.length > 0) {
-      const cakeSum = activeOrders.reduce((s, o) => s + (Number(o.cakePrice) || 0) + (Number(o.accPrice) || 0), 0);
+      const cakeSum = activeOrders.reduce((s, o) => s + (Number(o.cakePrice) || 0) + (Number(o.cakeBasePrice) || 0) + (Number(o.accPrice) || 0), 0);
       const shipSum = activeOrders.reduce((s, o) => s + (Number(o.ship) || 0), 0);
       const formattedSum = typeof fmt === 'function' ? fmt(cakeSum*1000) : (cakeSum*1000 + 'đ');
       const formattedShip = typeof fmt === 'function' ? fmt(shipSum*1000) : (shipSum*1000 + 'đ');
