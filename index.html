@@ -1251,7 +1251,7 @@ function renderCostImageGrid(){
   if(!costImages.length){grid.innerHTML='';return;}
   grid.innerHTML=costImages.map((img,i)=>`
     <div class="img-thumb-item">
-      <img src="${img.previewSrc||driveThumb(img.fileId,'w200')}" onclick="openImgViewer('${img.previewSrc||driveView(img.fileId)}')" onerror="this.src=''" loading="lazy">
+      <img src="${img.previewSrc||driveThumb(img.fileId,'w200')}" onclick="openCostImage(${i})" onerror="this.src=''" loading="lazy">
       <button type="button" class="img-thumb-del" onclick="removeCostImage(${i})"><i class="ti ti-x"></i></button>
     </div>`).join('');
 }
@@ -1262,7 +1262,7 @@ async function removeCostImage(idx){
 }
 function getCostImageUrl(){return costImages.map(img=>driveFullUrl(img.fileId)).join('|');}
 function loadCostImages(imageUrl){costImages=[];getFileIds(imageUrl).forEach(fId=>costImages.push({fileId:fId,previewSrc:null,isNew:false}));renderCostImageGrid();}
-function openImgViewer(src){const ov=document.createElement('div');ov.className='img-viewer';ov.innerHTML=`<img src="${src}" onerror="this.src=''">`;ov.onclick=()=>ov.remove();document.body.appendChild(ov);}
+function openImgViewer(src,driveUrl){const ov=document.createElement('div');ov.className='img-viewer';const close=()=>ov.remove();ov.addEventListener('click',close);const img=document.createElement('img');img.alt='Ảnh hóa đơn';img.src=src;img.addEventListener('click',event=>event.stopPropagation());img.addEventListener('error',()=>{img.remove();const msg=document.createElement('div');msg.className='img-viewer-error';msg.textContent='Không tải được ảnh xem trước. Bạn có thể mở ảnh trực tiếp trong Google Drive.';msg.addEventListener('click',event=>event.stopPropagation());ov.appendChild(msg);},{once:true});const closeBtn=document.createElement('button');closeBtn.type='button';closeBtn.className='img-viewer-close';closeBtn.setAttribute('aria-label','Đóng');closeBtn.textContent='×';closeBtn.onclick=close;ov.append(img,closeBtn);if(driveUrl){const link=document.createElement('a');link.className='img-viewer-link';link.href=driveUrl;link.target='_blank';link.rel='noopener';link.textContent='Mở ảnh trong Google Drive';link.addEventListener('click',event=>event.stopPropagation());ov.appendChild(link);}document.body.appendChild(ov);}function openDriveImage(fileId){openImgViewer(driveThumb(fileId,'w1600'),driveFullUrl(fileId));}function openCostImage(index){const img=costImages[index];if(img)openImgViewer(img.previewSrc||driveThumb(img.fileId,'w1600'),driveFullUrl(img.fileId));}document.addEventListener('keydown',event=>{if(event.key==='Escape')document.querySelectorAll('.img-viewer').forEach(viewer=>viewer.remove());});
 
 /* ── FIXED COST IMAGES ── */
 let fImgs={rent:[],elec:[],water:[],salary:[]};
@@ -1273,7 +1273,7 @@ function showFixedImg(type){
     box.style.display='flex';
     box.innerHTML=fImgs[type].map((u,i)=>`
       <div class="img-thumb-item">
-        <img src="${driveThumb(getFileId(u),'w200')}" onclick="openImgViewer('${driveView(getFileId(u))}')" onerror="this.src=''" loading="lazy">
+        <img src="${driveThumb(getFileId(u),'w200')}" onclick="openDriveImage('${getFileId(u)}')" onerror="this.src=''" loading="lazy">
         <button type="button" class="img-thumb-del" onclick="clearFixedImg('${type}',${i})"><i class="ti ti-x"></i></button>
       </div>`).join('');
   }else{box.style.display='none';box.innerHTML='';}
@@ -1412,7 +1412,7 @@ function _renderCostTable(){
   if(!currentCosts.length){$('costTbody').innerHTML=`<tr><td colspan="8" class="es"><i class="ti ti-coins" style="font-size:24px;display:block;margin:0 auto 8px"></i>Chưa có chi phí nào</td></tr>`;$('costTfoot').innerHTML='';return;}
   $('costTbody').innerHTML=currentCosts.map((c,i)=>{
     const fIds=getFileIds(c.imageUrl);
-    const imgCell=fIds.length?fIds.map(fId=>`<img class="img-thumb" src="${driveThumb(fId)}" onclick="openImgViewer('${driveView(fId)}')" onerror="this.style.display='none'" loading="lazy">`).join(''):'–';
+    const imgCell=fIds.length?fIds.map(fId=>`<img class="img-thumb" src="${driveThumb(fId)}" onclick="openDriveImage('${fId}')" onerror="this.style.display='none'" loading="lazy">`).join(''):'–';
     return`<tr ${editCostId===c.id?'class="hi"':''}><td>${i+1}</td><td title="${esc(c.supplier)}">${esc(c.supplier)||'–'}</td><td title="${esc(c.product)}">${esc(c.product)||'–'}</td><td class="red">${c.price?fmt(c.price):'–'}</td><td>${c.adCost?fmt(c.adCost):'–'}</td><td class="img-cell">${imgCell}</td><td title="${esc(c.note)}">${esc(c.note)||'–'}</td><td class="act"><button class="abtn e" onclick="startCostEdit('${c.id}')"><i class="ti ti-pencil"></i></button><button class="abtn d" onclick="delCost('${c.id}')"><i class="ti ti-trash"></i></button></td></tr>`;
   }).join('');
   $('costTfoot').innerHTML=`<tr class="trow"><td colspan="3" style="text-align:right">TỔNG</td><td>${fmt(tP)}</td><td>${fmt(tA)}</td><td colspan="3"></td></tr>`;
