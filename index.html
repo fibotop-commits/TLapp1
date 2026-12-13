@@ -700,7 +700,7 @@ input,textarea,select{border-radius:14px !important}
   <div class="tw">
     <table style="min-width:1120px">
       <colgroup><col style="width:38px"><col style="width:65px"><col style="width:76px"><col style="width:86px"><col style="width:100px"><col style="width:90px"><col style="width:76px"><col style="width:105px"><col style="width:96px"><col style="width:76px"><col style="width:96px"><col style="width:96px"><col style="width:88px"><col style="width:120px"><col style="width:105px"><col style="width:50px"></colgroup>
-      <thead><tr><th>STT</th><th>Giờ giao</th><th>Size bánh</th><th>Giá bánh</th><th>Vị cốt</th><th>Giá cốt</th><th>Giá PK</th><th>Phụ kiện</th><th>Tổng (bánh+PK)</th><th>Giá ship</th><th>Tổng cộng</th><th>Tên khách</th><th>SĐT</th><th>Địa chỉ</th><th>Ghi chú</th><th class="act-h"></th></tr></thead>
+      <thead><tr><th>STT</th><th>Giờ giao</th><th>Size bánh</th><th>Giá bánh</th><th>Vị cốt</th><th>Giá cốt</th><th>Giá PK</th><th>Phụ kiện</th><th>Tổng (bánh+cốt+PK)</th><th>Giá ship</th><th>Tổng cộng</th><th>Tên khách</th><th>SĐT</th><th>Địa chỉ</th><th>Ghi chú</th><th class="act-h"></th></tr></thead>
       <tbody id="tbody"></tbody><tfoot id="tfoot"></tfoot>
     </table>
   </div>
@@ -726,7 +726,8 @@ input,textarea,select{border-radius:14px !important}
         <div class="fg"><label>Đơn vị nhập</label><input type="text" id="cSupplier" placeholder="Tên nơi nhập hàng..."></div>
         <div class="fg"><label>Tên sản phẩm</label><input type="text" id="cProduct" placeholder="Tên sản phẩm nhập..."></div>
         <div class="fg"><label>Giá nhập (nghìn đ)</label><input type="number" id="cPrice" placeholder="VD: 500"></div>
-        <div class="fg"><label>Chi phí QC (nghìn đ)</label><input type="number" id="cAdCost" placeholder="VD: 200"></div>
+        <div class="fg"><label>Chi phí QC (nghìn đ)</label><input type="number" id="cAdCost" step="0.001" min="0" placeholder="VD: 200 = 200.000đ" oninput="showAdAmount()"></div>
+        <output id="adAmount" class="col-full" aria-live="polite"></output>
         <div class="fg col-full">
           <label>Ảnh hoá đơn <span style="font-weight:400;color:var(--cm);text-transform:none;font-size:10px">(Google Drive · chọn nhiều ảnh)</span></label>
           <div id="cImgGrid" class="img-grid"></div>
@@ -786,7 +787,7 @@ input,textarea,select{border-radius:14px !important}
       <select id="dashYearSel" onchange="onDashChange()" style="width:auto;font-size:14px;font-weight:600;color:var(--dark)"></select>
     </div>
     <div style="display:flex;gap:7px;flex-wrap:wrap">
-      <button class="btn btn-ol" onclick="loadDash()"><i class="ti ti-refresh"></i> <span>Tải lại</span></button>
+      <button class="btn btn-ol" onclick="loadDash(true)"><i class="ti ti-refresh"></i> <span>Tải lại</span></button>
       <button class="btn btn-ol" id="btnDashXlsx" onclick="exportDashExcel()" style="display:none"><i class="ti ti-file-spreadsheet"></i> <span>Excel</span></button>
       <button class="btn btn-ol" id="btnDashPDF" onclick="exportDashPDF()" style="display:none"><i class="ti ti-file-type-pdf"></i> <span>PDF</span></button>
       <button class="btn btn-sub ai" id="btnDashAI" onclick="analyzeDashboardAI()" style="display:none; padding: 7px 12px; min-height: unset; border-radius: 8px;"><i class="ti ti-wand"></i> <span id="dashAITxt">AI Đánh giá</span></button> 
@@ -798,7 +799,7 @@ input,textarea,select{border-radius:14px !important}
   <div class="dash-section-lbl"><i class="ti ti-trending-up"></i> Doanh thu</div>
   <div class="metrics">
     <div class="mc"><div class="mc-lbl">Tổng đơn</div><div class="mc-val hl" id="dCount">–</div></div>
-    <div class="mc"><div class="mc-lbl">DT bánh + PK ★</div><div class="mc-val hl" id="dCake">–</div></div>
+    <div class="mc"><div class="mc-lbl">DT bánh + cốt + PK ★</div><div class="mc-val hl" id="dCake">–</div></div>
     <div class="mc ship-card"><div class="mc-lbl">Tổng DT (gồm ship)</div><div class="mc-val" id="dTotal">–</div></div>
     <div class="mc"><div class="mc-lbl">Nửa đầu (1–15)</div><div class="mc-val" id="dH1">–</div></div>
     <div class="mc"><div class="mc-lbl">Nửa cuối (16–cuối)</div><div class="mc-val" id="dH2">–</div></div>
@@ -811,7 +812,7 @@ input,textarea,select{border-radius:14px !important}
     <div class="mc cost-card"><div class="mc-lbl">Tổng chi phí</div><div class="mc-val red" id="dCostTotal">–</div></div>
     <div class="mc profit-card"><div class="mc-lbl">Lợi nhuận ròng ★</div><div class="mc-val" id="dProfit">–</div></div>
   </div>
-  <div style="font-size:11px;color:var(--cm);margin:-0.75rem 0 .875rem;padding:6px 10px;background:var(--gold-pale);border-radius:8px;border:1px solid var(--bd)">★ Lợi nhuận = <b>DT bánh+PK</b> − tất cả chi phí (không tính phí ship vào)</div>
+  <div style="font-size:11px;color:var(--cm);margin:-0.75rem 0 .875rem;padding:6px 10px;background:var(--gold-pale);border-radius:8px;border:1px solid var(--bd)">★ Lợi nhuận = <b>DT bánh+cốt+PK</b> − tất cả chi phí (không tính phí ship vào)</div>
   <div class="chart-card"><h3>Doanh thu & Chi phí theo ngày</h3><div id="dashLoading" class="dash-loading"><span class="sk"></span> Đang tải...</div><canvas id="dashChart" style="display:none;max-height:260px"></canvas></div>
   <div class="chart-card"><h3>Chi tiết từng ngày</h3><div id="dashTable"><div class="dash-loading">Chọn tháng và nhấn tải lại...</div></div></div>
 </div>
@@ -990,28 +991,10 @@ let _xlLoaded=false,_chLoaded=false;
 function loadExcelJS(){if(_xlLoaded)return Promise.resolve();return new Promise((res,rej)=>{const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/exceljs@4.3.0/dist/exceljs.min.js';s.onload=()=>{_xlLoaded=true;res();};s.onerror=rej;document.head.appendChild(s);});}
 function loadChartJS(){if(_chLoaded)return Promise.resolve();return new Promise((res,rej)=>{const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js';s.onload=()=>{_chLoaded=true;res();};s.onerror=rej;document.head.appendChild(s);});}
 
-/* ══════════════════════════════════════════════════
-   SMART CACHE – Variable TTL
-   Past dates never change → 7-day cache
-   Today → 2-min cache
-   Past months → 1-hour cache
-══════════════════════════════════════════════════ */
-const _MC=new Map(), CP='tlse_c_';
-const DEFAULT_TTL=2*60*1000; // 2 min fallback
 
-function smartTTL(params){
-  const today=todayStr();
-  if(params.date){
-    return params.date<today ? 7*24*60*60*1000 : 2*60*1000;
-  }
-  if(params.yearMonth){
-    const[ym_m,ym_y]=params.yearMonth.split('_').map(Number);
-    const[ty,tm]=[new Date().getFullYear(),new Date().getMonth()+1];
-    const isPast=ym_y<ty||(ym_y===ty&&ym_m<tm);
-    return isPast ? 7*24*60*60*1000 : 5*60*1000;
-  }
-  return DEFAULT_TTL;
-}
+/* Lưu tạm dữ liệu đọc. Các ngày cũ vẫn có thể thay đổi. */
+const _MC=new Map(), CP='tlse_c2_';
+const DEFAULT_TTL=2*60*1000;
 
 const cGet=k=>{
   const m=_MC.get(k);
@@ -1020,7 +1003,7 @@ const cGet=k=>{
     const raw=localStorage.getItem(CP+k);
     if(!raw)return null;
     const p=JSON.parse(raw);
-    if(Date.now()-p.t>(p.ttl||DEFAULT_TTL)){localStorage.removeItem(CP+k);return null;}
+    if(Date.now()-p.t>(Math.min(p.ttl||DEFAULT_TTL,DEFAULT_TTL))){localStorage.removeItem(CP+k);return null;}
     _MC.set(k,p);return p.d;
   }catch(e){return null;}
 };
@@ -1032,6 +1015,7 @@ const cSet=(k,d,ttl=DEFAULT_TTL)=>{
 };
 
 const cDel=pat=>{
+  for(const key of _inflight.keys())if(key.includes(pat))_inflight.delete(key);
   _MC.forEach((_,k)=>{if(k.includes(pat))_MC.delete(k);});
   try{Object.keys(localStorage).filter(k=>k.startsWith(CP)&&k.includes(pat)).forEach(k=>localStorage.removeItem(k));}catch(e){}
 };
@@ -1043,32 +1027,45 @@ const cDel=pat=>{
 ══════════════════════════════════════════════════ */
 const _inflight=new Map();
 
-async function apiSmart(params){
-  const k=new URLSearchParams(params).toString();
-  const hit=cGet(k);
-  if(hit)return hit;
-  if(_inflight.has(k))return _inflight.get(k);
-  const ttl=smartTTL(params);
-  const p=fetch(SCRIPT_URL+'?'+k)
-    .then(r=>{if(!r.ok)throw new Error('HTTP '+r.status);return r.json();})
-    .then(r=>{_inflight.delete(k);if(r.ok!==false)cSet(k,r,ttl);return r;})
-    .catch(e=>{_inflight.delete(k);throw e;});
-  _inflight.set(k,p);
-  return p;
+async function apiSmart(params, fresh=false){
+  const key=new URLSearchParams(params).toString();
+  if(!fresh){
+    const cached=cGet(key);
+    if(cached)return cached;
+  }
+  if(_inflight.has(key))return _inflight.get(key);
+  const request=api(params).then(data=>{
+    if(_inflight.get(key)===request)cSet(key,data);
+    return data;
+  }).finally(()=>{
+    if(_inflight.get(key)===request)_inflight.delete(key);
+  });
+  _inflight.set(key,request);
+  return request;
 }
 
-/* ── RAW API (POST) ── */
-async function api(params){const r=await fetch(SCRIPT_URL+'?'+new URLSearchParams(params));if(!r.ok)throw new Error('HTTP '+r.status);return r.json();}
+async function api(params){
+  const response=await fetch(SCRIPT_URL+'?'+new URLSearchParams(params),{cache:'no-store'});
+  if(!response.ok)throw new Error('HTTP '+response.status);
+  const result=await response.json();
+  if(result?.ok!==true)throw new Error(result?.error||'Máy chủ chưa xác nhận thao tác');
+  const list={getOrders:'orders',getCosts:'costs',getCostsByMonth:'costs'}[params.action];
+  if(list&&!Array.isArray(result[list]))throw new Error('Thiếu dữ liệu '+(params.date||params.yearMonth));
+  return result;
+}
 async function apiPost(body){const r=await fetch(SCRIPT_URL,{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify(body)});if(!r.ok)throw new Error('HTTP '+r.status);return r.json();}
 
-/* ── FETCH RANGE – parallel with dedup ── */
-async function fetchRange(dates){
-  return Promise.all(
-    dates.map(d=>apiSmart({action:'getOrders',date:d})
-      .then(r=>({date:d,orders:r.orders||[]}))
-      .catch(()=>({date:d,orders:[]}))
-    )
-  );
+async function fetchRange(dates,action='getOrders'){
+  const rows=[];
+  const field=action==='getOrders'?'orders':'costs';
+  for(let i=0;i<dates.length;i+=5){
+    const group=await Promise.all(dates.slice(i,i+5).map(async date=>{
+      const result=await apiSmart({action,date});
+      return {date,[field]:result[field]};
+    }));
+    rows.push(...group);
+  }
+  return rows;
 }
 
 /* ══════════════════════════════════════════════════
@@ -1076,6 +1073,7 @@ async function fetchRange(dates){
    Smooth ease-out animation when values update
 ══════════════════════════════════════════════════ */
 function animateMetric(el,val,formatter,dur=500){
+  const version=el.metricVersion=(el.metricVersion||0)+1;
   const end=n(val);
   if(!isFinite(end)){el.textContent=formatter?formatter(val):val;return;}
   // Pop class for visual feedback
@@ -1086,6 +1084,7 @@ function animateMetric(el,val,formatter,dur=500){
   const t0=performance.now();
   const tick=t=>{
     const progress=Math.min((t-t0)/dur,1);
+    if(el.metricVersion!==version)return;
     const ease=1-Math.pow(1-progress,3); // cubic ease-out
     const cur=Math.round(ease*end);
     el.textContent=formatter?formatter(cur):cur;
@@ -1095,30 +1094,8 @@ function animateMetric(el,val,formatter,dur=500){
   requestAnimationFrame(tick);
 }
 
-/* ══════════════════════════════════════════════════
-   BACKGROUND PREFETCH
-   After initial load, quietly fetch current month
-   using browser idle time (requestIdleCallback)
-══════════════════════════════════════════════════ */
-function bgPrefetch(){
-  const today=todayStr();
-  const[ty,tm]=today.split('-').map(Number);
-  const days=daysInMonth(ty,tm);
-  let i=1;
-  function fetchNext(){
-    if(i>days)return;
-    const date=`${ty}-${pad(tm)}-${pad(i)}`;
-    if(date>today)return;
-    i++;
-    const k=new URLSearchParams({action:'getOrders',date}).toString();
-    if(!cGet(k))apiSmart({action:'getOrders',date}).catch(()=>{});
-    const next=()=>fetchNext();
-    if('requestIdleCallback' in window){requestIdleCallback(next,{timeout:3000});}
-    else setTimeout(next,120);
-  }
-  if('requestIdleCallback' in window){requestIdleCallback(()=>fetchNext(),{timeout:4000});}
-  else setTimeout(fetchNext,3000);
-}
+
+
 
 /* ── SHIMMER LOADING HTML ── */
 function tblShimmer(cols){
@@ -1127,6 +1104,7 @@ function tblShimmer(cols){
   `</div></td></tr>`;
 }
 function mcShimmer(el){
+  el.metricVersion=(el.metricVersion||0)+1;
   el.innerHTML=`<div class="skm" style="height:18px;width:72%;border-radius:4px"></div>`;
 }
 
@@ -1142,7 +1120,7 @@ let aiOpen=true;
 /* ── HELPERS ── */
 function todayStr(){const d=new Date();return`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;}
 function isPast(ds){return ds<todayStr();}
-function genDates(from,to){const dates=[];let[y,m,d]=from.split('-').map(Number);const[ty,tm,td]=to.split('-').map(Number);for(let i=0;i<366;i++){const ds=`${y}-${pad(m)}-${pad(d)}`;dates.push(ds);if(y===ty&&m===tm&&d===td)break;d++;if(d>daysInMonth(y,m)){d=1;m++;if(m>12){m=1;y++;}}}return dates;}
+function genDates(from,to){const dates=[];let[y,m,d]=from.split('-').map(Number);const[ty,tm,td]=to.split('-').map(Number);for(let i=0;i<366;i++){const ds=`${y}-${pad(m)}-${pad(d)}`;dates.push(ds);if(y===ty&&m===tm&&d===td)break;d++;if(d>daysInMonth(y,m)){d=1;m++;if(m>12){m=1;y++;}}}if(dates[dates.length-1]!==to)throw new Error('Vui lòng chọn tối đa 366 ngày.');return dates;}
 function dateToYM(ds){const p=ds.split('-');return parseInt(p[1])+'_'+p[0];}
 function driveThumb(fId,sz='w200'){return fId?`https://drive.google.com/thumbnail?id=${fId}&sz=${sz}`:null;}
 function driveView(fId){return fId?`https://drive.google.com/uc?export=view&id=${fId}`:null;}
@@ -1159,12 +1137,15 @@ function toast(msg,err=false){clearTimeout(toastT);const t=$('toast');t.textCont
 async function pasteToChat(){try{const text=await navigator.clipboard.readText();if(text){$('aiChat').value=text;toast('✓ Đã dán nội dung');}else{toast('Nội dung copy đang trống!',true);}}catch(e){toast('⚠️ Hãy ấn Ctrl+V để dán',true);$('aiChat').focus();}}
 async function parseChat(){
   const chat=$('aiChat').value.trim();if(!chat){toast('Vui lòng dán đoạn chat vào!',true);return;}
+  const view=orderView;
   $('aiBtnTxt').innerHTML='<span class="spinner"></span> Đang phân tích...';$('aiBtnSub').disabled=true;$('aiResult').innerHTML='';
   try{
     const res=await fetch(SCRIPT_URL,{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({action:'parseAI',chat})});
     if(!res.ok)throw new Error('HTTP '+res.status);
     const data=await res.json();if(!data.ok)throw new Error(data.error||'Lỗi phân tích');
+    if(view!==orderView||$('selDate').disabled)throw new Error('Ngày hoặc đơn đã thay đổi, hãy phân tích lại.');
     const o=data.order;
+    if(editId===null)setForm({});
     if(o.time)$('fTime').value=o.time;if(o.size)$('fSize').value=o.size;if(o.cakePrice)$('fCake').value=o.cakePrice;if(o.cakeBase)$('fCakeBase').value=o.cakeBase;if(o.cakeBasePrice)$('fCakeBasePrice').value=o.cakeBasePrice;if(o.accPrice)$('fAcc').value=o.accPrice;if(o.acc)$('fAccDesc').value=o.acc;if(o.ship)$('fShip').value=o.ship;if(o.name)$('fName').value=o.name;if(o.phone)$('fPhone').value=o.phone;if(o.addr)$('fAddr').value=o.addr;if(o.note)$('fNote').value=o.note;calc();
     calc();if(!formOpen){formOpen=true;$('fbody').style.display='';$('fchev').style.transform='';}
     const parts=[o.name&&`<b>👤</b> ${esc(o.name)}`,o.phone&&`<b>📞</b> ${esc(o.phone)}`,o.size&&`<b>🎂</b> ${esc(o.size)}`,o.cakeBase&&`<b>🍰 Cốt</b> ${esc(o.cakeBase)}`,o.cakeBasePrice&&`<b>💰 Giá cốt</b> ${o.cakeBasePrice}k`,o.cakePrice&&`<b>💰</b> ${o.cakePrice}k`,o.time&&`<b>🕐</b> ${esc(o.time)}`].filter(Boolean);
@@ -1177,12 +1158,20 @@ $('aiToggle').addEventListener('click',()=>{aiOpen=!aiOpen;$('aiBody').style.dis
 
 /* ── TABS ── */
 function showTab(t){
+  if($('selDate').disabled)return;
   if(['costs','dashboard','report','crm'].includes(t)&&!authedBoss){requireAuth('boss',()=>showTab(t));return;}
   currentTab=t;
   ['orders','dashboard','report','costs','cskh','crm'].forEach(id=>{$('tab-'+id).style.display=id===t?'':'none';$('tab-'+id+'-btn').classList.toggle('active',id===t);});
+  if(t==='orders')render();
   if(t==='dashboard')loadDash();if(t==='report')initReport();if(t==='costs')renderCosts();if(t==='crm')initCRM();
 }
-function refreshCurrentTab(){if(currentTab==='orders')render();else if(currentTab==='costs')renderCosts();else if(currentTab==='dashboard')loadDash();}
+function refreshCurrentTab(){
+  if($('selDate').disabled)return;
+  if(currentTab==='orders')render();
+  if(currentTab==='costs')renderCosts();
+  if(currentTab==='dashboard')loadDash(true);
+  if(currentTab==='report')loadReport();
+}
 
 /* ── PASSWORD ── */
 function requireAuth(level,cb){
@@ -1205,13 +1194,15 @@ async function pwConfirm(){
 function pwCancel(){$('pwModal').style.display='none';pwCallback=null;}
 
 /* ── IMAGE COMPRESS ── */
-async function compressImage(file){return new Promise(resolve=>{const img=new Image(),url=URL.createObjectURL(file);img.onload=()=>{URL.revokeObjectURL(url);const MW=900,MH=700;let w=img.width,h=img.height;if(w>MW){h=Math.round(h*MW/w);w=MW;}if(h>MH){w=Math.round(w*MH/h);h=MH;}const cv=document.createElement('canvas');cv.width=w;cv.height=h;cv.getContext('2d').drawImage(img,0,0,w,h);resolve(cv.toDataURL('image/jpeg',.68));};img.src=url;});}
+async function compressImage(file){return new Promise((resolve,reject)=>{const img=new Image(),url=URL.createObjectURL(file);img.onload=()=>{URL.revokeObjectURL(url);const MW=900,MH=700;let w=img.width,h=img.height;if(w>MW){h=Math.round(h*MW/w);w=MW;}if(h>MH){w=Math.round(w*MH/h);h=MH;}const cv=document.createElement('canvas');cv.width=w;cv.height=h;cv.getContext('2d').drawImage(img,0,0,w,h);resolve(cv.toDataURL('image/jpeg',.68));};img.onerror=()=>{URL.revokeObjectURL(url);reject(new Error('Không đọc được ảnh'));};img.src=url;});}
 
 /* ── MULTI IMAGE – COST FORM ── */
 async function onImagesSelected(input) {
   const files = Array.from(input.files); 
   if (!files.length) return;
   
+  if($('selDate').disabled)return;
+  $('selDate').disabled=true; $('cImageFile').disabled=true; $('cBtnCancel').disabled=true;
   $('cBtnSub').disabled = true; 
   $('cBtnTxt').textContent = `Đang tải ${files.length} ảnh...`;
 
@@ -1240,6 +1231,7 @@ async function onImagesSelected(input) {
   renderCostImageGrid();
 
   input.value = ''; 
+  $('selDate').disabled=false; $('cImageFile').disabled=false; $('cBtnCancel').disabled=false;
   $('cBtnSub').disabled = false;
   $('cBtnTxt').textContent = editCostId ? 'Cập nhật' : 'Thêm chi phí';
   
@@ -1256,6 +1248,7 @@ function renderCostImageGrid(){
     </div>`).join('');
 }
 async function removeCostImage(idx){
+  if($('selDate').disabled)return;
   const img=costImages[idx];
   if(img.isNew)apiPost({action:'deleteImage',fileId:img.fileId}).catch(()=>{});
   costImages.splice(idx,1);renderCostImageGrid();
@@ -1280,20 +1273,23 @@ function showFixedImg(type){
 }
 async function uploadFixedImg(type,input){
   const files=Array.from(input.files);if(!files.length)return;
+  if($('selDate').disabled)return;
+  $('selDate').disabled=true; $('fixedBody').inert=true;
   $('fixedSaveBtn').disabled=true;$('fixedBtnTxt').innerHTML='<span class="spinner"></span> Đang tải...';
   try{
     for(const file of files){
       const b64=await compressImage(file);const base64=b64.split(',')[1],ext=b64.startsWith('data:image/png')?'png':'jpg';
       const r=await apiPost({action:'uploadImage',base64,ext});if(!r.ok)throw new Error(r.error);
-      fImgs[type].push(driveFullUrl(r.fileId));
+      fImgs[type].push(driveFullUrl(r.fileId));fixedDirty=true;
     }
     showFixedImg(type);toast(`✓ Đã tải ${files.length} ảnh lên Drive`);
   }catch(e){toast('⚠️ Lỗi up ảnh: '+e.message,true);}
+  $('selDate').disabled=false; $('fixedBody').inert=false;
   $('fixedSaveBtn').disabled=false;$('fixedBtnTxt').textContent='Lưu chi phí cố định';input.value='';
 }
 function clearFixedImg(type,index){
   if(index!==undefined&&fImgs[type][index]){
-    apiPost({action:'deleteImage',fileId:getFileId(fImgs[type][index])}).catch(()=>{});
+    fixedDirty=true;
     fImgs[type].splice(index,1);showFixedImg(type);
   }
 }
@@ -1315,7 +1311,48 @@ function setMetricsLoading(){
   ['mCount','mCake','mShip','mTotal'].forEach(id=>mcShimmer($(id)));
 }
 
-function updateFormLock(){$('pastNotice').style.display='none';$('btnSub').disabled=false;}
+function updateFormLock(){$('pastNotice').style.display='none';}
+let orderView=0,costView=0,fixedView=0,dashView=0,reportView=0;
+let fixedMonth='',fixedDirty=false;
+$('fixedBody').addEventListener('input',()=>{fixedDirty=true;});
+function invalidateReports(){
+  dashView++;
+  reportView++;
+  dashExportData=null;
+  reportData=[];
+  $('btnRptXlsx').style.display='none';
+  $('rptResult').innerHTML='';
+}
+function moneyInput(id){
+  const input=$(id);
+  const scaled=Number(input.value)*1000;
+  const amount=Math.round(scaled);
+  if(input.validity.badInput||scaled<0||!Number.isSafeInteger(amount)||Math.abs(scaled-amount)>0.00001){
+    input.focus();
+    throw new Error('Nhập tiền theo nghìn đồng, tối đa 3 chữ số thập phân và không âm.');
+  }
+  return amount;
+}
+async function saveEntry(panel,button,label,operation){
+  if($(button).disabled||$('selDate').disabled)return;
+  const date=$('selDate').value;
+  if(!date)return toast('Hãy chọn ngày cần lưu.',true);
+  const text=$(label).textContent;
+  $(label).textContent='Đang lưu…';
+  $(button).disabled=true;
+  $('selDate').disabled=true;
+  $(panel).inert=true;
+  try{
+    await operation(date);
+  }catch(error){
+    toast('Chưa xác nhận lưu. '+error.message+' Kiểm tra lại trước khi gửi lại.',true);
+  }finally{
+    $(panel).inert=false;
+    $(button).disabled=false;
+    $('selDate').disabled=false;
+    if($(label).textContent==='Đang lưu…')$(label).textContent=text;
+  }
+}
 
 function renderTable(){
   if(!currentOrders.length){$('tbody').innerHTML=`<tr><td colspan="16" class="es"><i class="ti ti-clipboard-list" style="font-size:24px;display:block;margin:0 auto 8px"></i>Chưa có đơn nào</td></tr>`;$('tfoot').innerHTML='';return;}
@@ -1325,83 +1362,72 @@ function renderTable(){
 }
 
 async function render(){
-  const date=$('selDate').value;
-  const pKey={action:'getOrders',date};
-  const k=new URLSearchParams(pKey).toString();
-  const cached=cGet(k);
-  if(cached){
-    currentOrders=cached.orders||[];
-    renderTable();updateMetrics(currentOrders);updateFormLock();
-    // Background revalidate for today
-    if(date===todayStr()){
-      apiSmart(pKey).then(r=>{if(!r.ok)return;currentOrders=r.orders||[];renderTable();updateMetrics(currentOrders);}).catch(()=>{});
-    }
-    return;
-  }
+  const date=$('selDate').value, view=++orderView;
+  currentOrders=[];
   setMetricsLoading();
-  $('tbody').innerHTML=tblShimmer(16);$('tfoot').innerHTML='';
+  $('tbody').innerHTML=tblShimmer(16);
+  $('tfoot').innerHTML='';
   try{
-    const r=await apiSmart(pKey);
-    if(!r.ok)throw new Error(r.error);
-    currentOrders=r.orders||[];
-    renderTable();updateMetrics(currentOrders);
+    if(!date)throw new Error('Hãy chọn ngày.');
+    const result=await apiSmart({action:'getOrders',date},true);
+    if(view!==orderView||date!==$('selDate').value)return;
+    currentOrders=result.orders;
+    renderTable();
+    updateMetrics(currentOrders);
   }catch(e){
-    $('tbody').innerHTML=`<tr><td colspan="16" class="es">⚠️ ${esc(e.message)}</td></tr>`;
-    updateMetrics([]);toast('Lỗi: '+e.message,true);
+    if(view!==orderView||date!==$('selDate').value)return;
+    $('tbody').innerHTML='<tr><td colspan="16" class="es">⚠️ '+esc(e.message)+'</td></tr>';
+    ['mCount','mCake','mShip','mTotal'].forEach(id=>$(id).textContent='–');
+    toast('Lỗi: '+e.message,true);
   }
-  updateFormLock();
 }
 
-function getForm(){return{time:$('fTime').value,size:$('fSize').value,cakePrice:n($('fCake').value)*1000,cakeBase:$('fCakeBase').value,cakeBasePrice:n($('fCakeBasePrice').value)*1000,accPrice:n($('fAcc').value)*1000,acc:$('fAccDesc').value,ship:n($('fShip').value)*1000,name:$('fName').value,phone:$('fPhone').value,addr:$('fAddr').value,note:$('fNote').value};}
+function getForm(){return{time:$('fTime').value,size:$('fSize').value,cakePrice:moneyInput('fCake'),cakeBase:$('fCakeBase').value,cakeBasePrice:moneyInput('fCakeBasePrice'),accPrice:moneyInput('fAcc'),acc:$('fAccDesc').value,ship:moneyInput('fShip'),name:$('fName').value,phone:$('fPhone').value,addr:$('fAddr').value,note:$('fNote').value};}
 function setForm(o){$('fTime').value=o.time||'';$('fSize').value=o.size||'';$('fCake').value=o.cakePrice?o.cakePrice/1000:'';$('fCakeBase').value=o.cakeBase||'';$('fCakeBasePrice').value=o.cakeBasePrice?o.cakeBasePrice/1000:'';$('fAcc').value=o.accPrice?o.accPrice/1000:'';$('fAccDesc').value=o.acc||'';$('fShip').value=o.ship?o.ship/1000:'';$('fName').value=o.name||'';$('fPhone').value=o.phone||'';$('fAddr').value=o.addr||'';$('fNote').value=o.note||'';calc();}
 
 async function submitOrder(){
-  const date=$('selDate').value, o={...getForm(),date};
-  const isEdit=editId!==null;
-  const tempId = isEdit ? editId : '_tmp_' + Date.now() + '_' + Math.random().toString(36).substring(2, 7); // Tạo ID tạm nếu là đơn mới
-
-  // 1. TỐI ƯU: CẬP NHẬT GIAO DIỆN NGAY LẬP TỨC (0s delay)
-  if(isEdit) {
-    currentOrders = currentOrders.map(x => x.id === editId ? {...o, id: editId} : x);
-  } else {
-    currentOrders = [...currentOrders, {...o, id: tempId}];
-  }
-  renderTable(); updateMetrics(currentOrders);
-  cancelEdit(); // Reset form, mở khóa ngay cho người dùng làm việc khác
-  toast('Đang đồng bộ dữ liệu ngầm...');
-
-  // 2. TỐI ƯU: GỬI LÊN GOOGLE SCRIPT MÀ KHÔNG KHÓA GIAO DIỆN
-  api(isEdit ? {action:'updateOrder',data:JSON.stringify({id:tempId,order:o})} : {action:'addOrder',data:JSON.stringify(o)})
-  .then(() => {
-    toast(isEdit ? '✓ Đã đồng bộ đơn sửa!' : '✓ Đã đồng bộ đơn mới!');
-    cDel(date); 
-    render(); // Tải lại ngầm để lấy ID chuẩn từ server (xóa biểu tượng loading)
-  })
-  .catch(e => {
-    toast('⚠️ Lỗi đồng bộ: ' + e.message, true);
-    cDel(date); render(); // Rollback nếu Google Script bị lỗi
+  return saveEntry('tab-orders','btnSub','btnTxt',async date=>{
+    const order=getForm(), id=editId;
+    if(!Object.values(order).some(v=>String(v||'').trim()))throw new Error('Đơn hàng đang trống.');
+    order.date=date;
+    await api(id===null
+      ? {action:'addOrder',data:JSON.stringify(order)}
+      : {action:'updateOrder',data:JSON.stringify({id,order})});
+    cDel(date);
+    invalidateReports();
+    cancelEdit();
+    toast('✓ Đã lưu đơn ngày '+date);
+    await render();
   });
 }
-function startEdit(id){requireAuth('admin',()=>{const o=currentOrders.find(x=>x.id===id);if(!o)return;setForm(o);editId=id;$('fTitle').textContent='Sửa đơn – '+(o.name||'');$('fIcon').className='ti ti-pencil';$('btnTxt').textContent='Cập nhật đơn';$('btnCancel').style.display='';$('fcard').classList.add('editing');$('pastNotice').style.display='none';$('btnSub').disabled=false;if(!formOpen){formOpen=true;$('fbody').style.display='';$('fchev').style.transform='';}$('fcard').scrollIntoView({behavior:'smooth'});render();});}
+function startEdit(id){requireAuth('admin',()=>{const o=currentOrders.find(x=>x.id===id);if(!o)return;setForm(o);editId=id;$('fTitle').textContent='Sửa đơn – '+(o.name||'');$('fIcon').className='ti ti-pencil';$('btnTxt').textContent='Cập nhật đơn';$('btnCancel').style.display='';$('fcard').classList.add('editing');$('pastNotice').style.display='none';$('btnSub').disabled=false;if(!formOpen){formOpen=true;$('fbody').style.display='';$('fchev').style.transform='';}$('fcard').scrollIntoView({behavior:'smooth'});renderTable();});}
 function cancelEdit(){editId=null;setForm({});$('fTitle').textContent='Thêm đơn hàng mới';$('fIcon').className='ti ti-plus';$('btnTxt').textContent='Thêm đơn';$('btnCancel').style.display='none';$('fcard').classList.remove('editing');updateFormLock();}
-async function delOrder(id){requireAuth('admin',async()=>{if(!confirm('Xóa đơn hàng này?'))return;try{const r=await api({action:'deleteOrder',id,date:$('selDate').value});if(!r.ok)throw new Error(r.error);cDel($('selDate').value);if(editId===id)cancelEdit();await render();toast('Đã xóa đơn.');}catch(e){toast('⚠️ '+e.message,true);}});}
+async function delOrder(id){requireAuth('admin',async()=>{if(!confirm('Xóa đơn hàng này?'))return;const date=$('selDate').value;try{const r=await api({action:'deleteOrder',id,date});if(!r.ok)throw new Error(r.error);cDel(date);invalidateReports();if(date!==$('selDate').value)return;if(editId===id)cancelEdit();await render();toast('Đã xóa đơn.');}catch(e){toast('⚠️ '+e.message,true);}});}
 $('ftoggle').addEventListener('click',()=>{formOpen=!formOpen;$('fbody').style.display=formOpen?'':'none';$('fchev').style.transform=formOpen?'':'rotate(-90deg)';});
 
 /* ── COSTS CRUD ── */
 async function renderCosts(){
-  const date=$('selDate').value;const[y,m]=[date.split('-')[0],date.split('-')[1]];
-  $('fixedMonthBadge').textContent=`Tháng ${parseInt(m)}/${y}`;
-  const pKey={action:'getCosts',date};const k=new URLSearchParams(pKey).toString();
-  const cached=cGet(k);
-  if(cached){
-    currentCosts=cached.costs||[];_renderCostTable();
-    if(date===todayStr()){apiSmart(pKey).then(r=>{if(!r.ok)return;cSet(k,r,smartTTL(pKey));currentCosts=r.costs||[];_renderCostTable();}).catch(()=>{});}
-    loadFixedCosts();return;
+  const date=$('selDate').value, view=++costView;
+  currentCosts=[];
+  $('costTbody').innerHTML=tblShimmer(8);
+  $('costTfoot').innerHTML='';
+  ['cCount','cPurchase','cAd','cDayTotal'].forEach(id=>{mcShimmer($(id));$(id).textContent='–';});
+  if(date){
+    const [year,month]=date.split('-');
+    $('fixedMonthBadge').textContent='Tháng '+Number(month)+'/'+year;
+    if(!fixedMonth||fixedMonth!==dateToYM(date)||!fixedDirty)loadFixedCosts();
   }
-  $('costTbody').innerHTML=tblShimmer(8);$('costTfoot').innerHTML='';
-  try{const r=await apiSmart(pKey);if(!r.ok)throw new Error(r.error);currentCosts=r.costs||[];_renderCostTable();}
-  catch(e){$('costTbody').innerHTML=`<tr><td colspan="8" class="es">⚠️ ${esc(e.message)}</td></tr>`;toast('Lỗi: '+e.message,true);}
-  loadFixedCosts();
+  try{
+    if(!date)throw new Error('Hãy chọn ngày.');
+    const result=await apiSmart({action:'getCosts',date},true);
+    if(view!==costView||date!==$('selDate').value)return;
+    currentCosts=result.costs;
+    _renderCostTable();
+  }catch(e){
+    if(view!==costView||date!==$('selDate').value)return;
+    $('costTbody').innerHTML='<tr><td colspan="8" class="es">⚠️ '+esc(e.message)+'</td></tr>';
+    toast('Lỗi: '+e.message,true);
+  }
 }
 function _renderCostTable(){
   const tP=currentCosts.reduce((s,c)=>s+n(c.price),0),tA=currentCosts.reduce((s,c)=>s+n(c.adCost),0);
@@ -1417,75 +1443,86 @@ function _renderCostTable(){
   }).join('');
   $('costTfoot').innerHTML=`<tr class="trow"><td colspan="3" style="text-align:right">TỔNG</td><td>${fmt(tP)}</td><td>${fmt(tA)}</td><td colspan="3"></td></tr>`;
 }
+function showAdAmount(){
+  const value=$('cAdCost').value;
+  $('adAmount').textContent=value?'Quảng cáo: '+fmt(Math.round(n(value)*1000)):'';
+}
 async function submitCost(){
-  const date=$('selDate').value, isEdit=editCostId!==null;
-  const imageUrl=getCostImageUrl();
-  const costData={date,supplier:$('cSupplier').value.trim(),product:$('cProduct').value.trim(),price:n($('cPrice').value)*1000,imageUrl,adCost:n($('cAdCost').value)*1000,note:$('cNote').value.trim()};
-  const tempId = isEdit ? editCostId : '_tmp_' + Date.now() + '_' + Math.random().toString(36).substring(2, 7);
-
-  // 1. TỐI ƯU: CẬP NHẬT BẢNG CHI PHÍ NGAY LẬP TỨC
-  if(isEdit){
-     currentCosts = currentCosts.map(x => x.id === editCostId ? {...costData, id: editCostId} : x);
-  } else {
-     currentCosts = [...currentCosts, {...costData, id: tempId}];
-  }
-  _renderCostTable();
-  costImages=[]; cancelCostEdit();
-  toast('Đang đồng bộ chi phí ngầm...');
-
-  // 2. TỐI ƯU: GỌI API NGẦM TRONG BACKGROUND
-  api(isEdit ? {action:'updateCost',data:JSON.stringify({id:tempId,cost:costData})} : {action:'addCost',data:JSON.stringify(costData)})
-  .then(() => {
-     toast('✓ Đã đồng bộ chi phí thành công!');
-     cDel(date); cDel(dateToYM(date)); renderCosts();
-  })
-  .catch(e => {
-     toast('⚠️ Lỗi đồng bộ chi phí: '+e.message, true);
-     cDel(date); cDel(dateToYM(date)); renderCosts(); // Tải lại từ server để sửa lỗi hiển thị
+  return saveEntry('tab-costs','cBtnSub','cBtnTxt',async date=>{
+    const id=editCostId;
+    const cost={
+      date,supplier:$('cSupplier').value.trim(),product:$('cProduct').value.trim(),
+      price:moneyInput('cPrice'),adCost:moneyInput('cAdCost'),
+      imageUrl:getCostImageUrl(),note:$('cNote').value.trim()
+    };
+    if(!cost.price&&!cost.adCost&&!cost.supplier&&!cost.product&&!cost.imageUrl&&!cost.note){
+      throw new Error('Hãy nhập chi phí quảng cáo hoặc thông tin mua hàng.');
+    }
+    await api(id===null
+      ? {action:'addCost',data:JSON.stringify(cost)}
+      : {action:'updateCost',data:JSON.stringify({id,cost})});
+    cDel(date);
+    cDel(dateToYM(date));
+    invalidateReports();
+    costImages=[];
+    cancelCostEdit();
+    toast('✓ Đã lưu chi phí ngày '+date+(cost.adCost?' · QC '+fmt(cost.adCost):''));
+    await renderCosts();
   });
 }
-function startCostEdit(id){requireAuth('boss',()=>{
+function startCostEdit(id){if($('selDate').disabled)return;requireAuth('boss',()=>{
   const c=currentCosts.find(x=>x.id===id);if(!c)return;
-  $('cSupplier').value=c.supplier||'';$('cProduct').value=c.product||'';$('cPrice').value=c.price?c.price/1000:'';$('cAdCost').value=c.adCost?c.adCost/1000:'';$('cNote').value=c.note||'';
+  $('cSupplier').value=c.supplier||'';$('cProduct').value=c.product||'';$('cPrice').value=c.price?c.price/1000:'';$('cAdCost').value=c.adCost?c.adCost/1000:'';$('cNote').value=c.note||'';showAdAmount();
   editCostId=id;loadCostImages(c.imageUrl);
   $('cTitle').textContent='Sửa chi phí – '+(c.supplier||c.product||'');$('cIcon').className='ti ti-pencil';$('cBtnTxt').textContent='Cập nhật';$('cBtnCancel').style.display='';$('costCard').classList.add('editing');
   if(!costFormOpen){costFormOpen=true;$('costBody').style.display='';$('cchev').style.transform='';}
-  $('costCard').scrollIntoView({behavior:'smooth'});renderCosts();
+  $('costCard').scrollIntoView({behavior:'smooth'});_renderCostTable();
 });}
 function cancelCostEdit(){
   costImages.filter(i=>i.isNew).forEach(img=>apiPost({action:'deleteImage',fileId:img.fileId}).catch(()=>{}));
   costImages=[];renderCostImageGrid();editCostId=null;
-  $('cSupplier').value='';$('cProduct').value='';$('cPrice').value='';$('cAdCost').value='';$('cNote').value='';
+  $('cSupplier').value='';$('cProduct').value='';$('cPrice').value='';$('cAdCost').value='';$('cNote').value='';showAdAmount();
   $('cTitle').textContent='Thêm chi phí mới';$('cIcon').className='ti ti-plus';$('cBtnTxt').textContent='Thêm chi phí';$('cBtnCancel').style.display='none';$('costCard').classList.remove('editing');
 }
-async function delCost(id){requireAuth('boss',async()=>{
+async function delCost(id){if($('selDate').disabled)return;requireAuth('boss',async()=>{
   if(!confirm('Xóa mục chi phí này?'))return;const c=currentCosts.find(x=>x.id===id);
-  try{const r=await api({action:'deleteCost',id,date:$('selDate').value});if(!r.ok)throw new Error(r.error);getFileIds(c?.imageUrl).forEach(fId=>apiPost({action:'deleteImage',fileId:fId}).catch(()=>{}));if(editCostId===id)cancelCostEdit();cDel($('selDate').value);cDel(dateToYM($('selDate').value));await renderCosts();toast('Đã xóa mục chi phí.');}catch(e){toast('⚠️ '+e.message,true);}
+  const date=$('selDate').value;try{const r=await api({action:'deleteCost',id,date});if(!r.ok)throw new Error(r.error);getFileIds(c?.imageUrl).forEach(fId=>apiPost({action:'deleteImage',fileId:fId}).catch(()=>{}));if(editCostId===id)cancelCostEdit();cDel(date);cDel(dateToYM(date));invalidateReports();if(date!==$('selDate').value)return;await renderCosts();toast('Đã xóa mục chi phí.');}catch(e){toast('⚠️ '+e.message,true);}
 });}
 $('costtoggle').addEventListener('click',()=>{costFormOpen=!costFormOpen;$('costBody').style.display=costFormOpen?'':'none';$('cchev').style.transform=costFormOpen?'':'rotate(-90deg)';});
 $('fixedToggle').addEventListener('click',()=>{fixedBodyOpen=!fixedBodyOpen;$('fixedBody').style.display=fixedBodyOpen?'':'none';$('fixedChev').style.transform=fixedBodyOpen?'':'rotate(-90deg)';});
 async function loadFixedCosts(){
-  const[y,m]=$('selDate').value.split('-');
+  const ym=dateToYM($('selDate').value);
+  if(fixedDirty&&fixedMonth===ym)return;
+  const view=++fixedView;
+  fixedMonth='';
+  $('fixedBody').inert=true;
+  $('fixedBody').style.visibility='hidden';
   try{
-    const r=await apiSmart({action:'getFixedCosts',yearMonth:parseInt(m)+'_'+y});
-    if(r.ok){
+    const r=await apiSmart({action:'getFixedCosts',yearMonth:ym},true);
+    if(view!==fixedView||dateToYM($('selDate').value)!==ym)return;
+    fixedMonth=ym;
+    fixedDirty=false;
       $('fRent').value=r.rent?r.rent/1000:'';fImgs.rent=r.rentImg?r.rentImg.split('|').filter(Boolean):[];showFixedImg('rent');
       $('fElec').value=r.elec?r.elec/1000:'';fImgs.elec=r.elecImg?r.elecImg.split('|').filter(Boolean):[];showFixedImg('elec');
       $('fWater').value=r.water?r.water/1000:'';fImgs.water=r.waterImg?r.waterImg.split('|').filter(Boolean):[];showFixedImg('water');
       $('fSalary').value=r.salary?r.salary/1000:'';fImgs.salary=r.salaryImg?r.salaryImg.split('|').filter(Boolean):[];showFixedImg('salary');
       calcFixed();
-    }
-  }catch(e){}
+    $('fixedBody').style.visibility='';
+    $('fixedBody').inert=false;
+  }catch(e){
+    if(view===fixedView)toast('Không tải được chi phí cố định. Hãy bấm Làm mới. '+e.message,true);
+  }
 }
 async function saveFixed(){
-  const[y,m]=$('selDate').value.split('-');const ym=parseInt(m)+'_'+y;
-  $('fixedBtnTxt').innerHTML='<span class="spinner"></span> Đang lưu...';$('fixedSaveBtn').disabled=true;
-  try{
-    await api({action:'saveFixedCosts',data:JSON.stringify({yearMonth:ym,rent:n($('fRent').value)*1000,rentImg:fImgs.rent.join('|'),elec:n($('fElec').value)*1000,elecImg:fImgs.elec.join('|'),water:n($('fWater').value)*1000,waterImg:fImgs.water.join('|'),salary:n($('fSalary').value)*1000,salaryImg:fImgs.salary.join('|')})});
-   cDel(ym); 
-   toast('✓ Đã lưu chi phí cố định!');
-  }catch(e){toast('⚠️ '+e.message,true);}
-  $('fixedBtnTxt').textContent='Lưu chi phí cố định';$('fixedSaveBtn').disabled=false;
+  return saveEntry('fixedBody','fixedSaveBtn','fixedBtnTxt',async date=>{
+    const ym=dateToYM(date);
+    if(ym!==fixedMonth)throw new Error('Hãy tải lại chi phí cố định.');
+    await api({action:'saveFixedCosts',data:JSON.stringify({yearMonth:ym,rent:moneyInput('fRent'),rentImg:fImgs.rent.join('|'),elec:moneyInput('fElec'),elecImg:fImgs.elec.join('|'),water:moneyInput('fWater'),waterImg:fImgs.water.join('|'),salary:moneyInput('fSalary'),salaryImg:fImgs.salary.join('|')})});
+    cDel(ym);
+    fixedDirty=false;
+    invalidateReports();
+    toast('✓ Đã lưu chi phí cố định!');
+  });
 }
 
 /* ── EXCEL – ORDERS ── */
@@ -1501,7 +1538,7 @@ async function buildExcel(results,titleLabel,filename){
   const wb=new ExcelJS.Workbook(),ws=wb.addWorksheet('Đơn hàng');ws.columns=[{width:6},{width:12},{width:10},{width:12},{width:13},{width:16},{width:14},{width:13},{width:18},{width:16},{width:13},{width:17},{width:18},{width:14},{width:24},{width:20}];
   const xf=c=>({type:'pattern',pattern:'solid',fgColor:{argb:c}});const xn=(bold,argb,sz=11)=>({name:'Arial',bold,color:{argb},size:sz});const xal=(h='center',v='middle')=>({horizontal:h,vertical:v});
   ws.mergeCells('A1:P1');const r1=ws.getRow(1);r1.height=26;const t1=r1.getCell(1);t1.value=`Đơn hàng Toulouse – ${titleLabel}`;t1.font=xn(true,'FFFFFFFF',13);t1.fill=xf('FF1F4E78');t1.alignment=xal();
-  const hdrs=['STT','Ngày','Giờ giao','Size bánh','Giá bánh','Vị cốt bánh','Giá cốt bánh','Giá PK','Phụ kiện','Tổng (bánh+PK)','Giá ship','Tổng cộng','Tên khách','SĐT','Địa chỉ','Ghi chú'];
+  const hdrs=['STT','Ngày','Giờ giao','Size bánh','Giá bánh','Vị cốt bánh','Giá cốt bánh','Giá PK','Phụ kiện','Tổng (bánh+cốt+PK)','Giá ship','Tổng cộng','Tên khách','SĐT','Địa chỉ','Ghi chú'];
   const r2=ws.getRow(2);r2.height=20;hdrs.forEach((h,i)=>{const c=r2.getCell(i+1);c.value=h;c.font=xn(false,'FFFFFFFF');c.fill=xf('FF4472C4');c.alignment=xal();});
   let ri=3,gCake=0,gShip=0;
   results.forEach(({date,orders})=>{if(!orders.length)return;const[y,mo,d]=date.split('-');const dC=orders.reduce((s,o)=>s+n(o.cakePrice)+n(o.cakeBasePrice)+n(o.accPrice),0),dS=orders.reduce((s,o)=>s+n(o.ship),0);gCake+=dC;gShip+=dS;ws.mergeCells(`A${ri}:P${ri}`);const dhr=ws.getRow(ri);dhr.height=18;const dhc=dhr.getCell(1);dhc.value=`Ngày ${d}/${mo}/${y}  (${orders.length} đơn)`;dhc.font=xn(true,'FF4A5E1C',11);dhc.fill=xf('FFE8EDD6');dhc.alignment={horizontal:'left',vertical:'middle'};ri++;orders.forEach((o,i)=>{const sum=n(o.cakePrice)+n(o.cakeBasePrice)+n(o.accPrice),tot=sum+n(o.ship);const rr=ws.getRow(ri);rr.height=17;[i+1,`${d}/${mo}/${y}`,o.time||'',o.size||'',n(o.cakePrice),o.cakeBase||'',n(o.cakeBasePrice),n(o.accPrice),o.acc||'',sum,n(o.ship),tot,o.name||'',o.phone||'',o.addr||'',o.note||''].forEach((v,ci)=>{const cc=rr.getCell(ci+1);cc.value=v;cc.font=xn(false,(ci===9||ci===11)?'FFC00000':'FF000000');cc.fill=xf('FFFFFFFF');});ri++;});const sr=ws.getRow(ri);sr.height=15;const sv=Array(16).fill('');sv[8]=`Cộng ${d}/${mo}:`;sv[9]=dC;sv[10]=dS;sv[11]=dC+dS;sv.forEach((v,ci)=>{const cc=sr.getCell(ci+1);cc.value=v;cc.font=xn(true,'FF6B7A2E',10);cc.fill=xf('FFF5F7EE');if(ci===8)cc.alignment={horizontal:'right'};});ri++;});
@@ -1514,7 +1551,7 @@ function onClickCostXlsx(){const t=todayStr();$('cxlsxFrom').value=t;$('cxlsxTo'
 async function doExportCostRange(){
   await loadExcelJS();const from=$('cxlsxFrom').value,to=$('cxlsxTo').value;if(!from||!to){toast('Vui lòng chọn ngày!',true);return;}if(from>to){toast('Ngày bắt đầu phải ≤ ngày kết thúc!',true);return;}
   $('cxlsxBtnTxt').innerHTML='<span class="spinner"></span> Đang xuất...';$('cxlsxBtn').disabled=true;
-  try{const dates=genDates(from,to);const results=await Promise.all(dates.map(d=>apiSmart({action:'getCosts',date:d}).then(r=>({date:d,costs:r.costs||[]})).catch(()=>({date:d,costs:[]}))));await buildCostExcel(results,from===to?from:`${from}→${to}`,from===to?`Toulouse_ChiPhi_${from}.xlsx`:`Toulouse_ChiPhi_${from}_${to}.xlsx`);$('costXlsxModal').style.display='none';}catch(e){toast('Lỗi: '+e.message,true);}
+  try{const dates=genDates(from,to);const results=await fetchRange(dates,'getCosts');await buildCostExcel(results,from===to?from:`${from}→${to}`,from===to?`Toulouse_ChiPhi_${from}.xlsx`:`Toulouse_ChiPhi_${from}_${to}.xlsx`);$('costXlsxModal').style.display='none';}catch(e){toast('Lỗi: '+e.message,true);}
   $('cxlsxBtnTxt').innerHTML='Xuất Excel';$('cxlsxBtn').disabled=false;
 }
 async function fetchDriveImgBase64(fileId){if(!fileId)return null;try{const r=await fetch(driveView(fileId),{mode:'cors'});if(!r.ok)return null;const blob=await r.blob();return await new Promise(res=>{const fr=new FileReader();fr.onload=()=>res(fr.result);fr.readAsDataURL(blob);});}catch(e){return null;}}
@@ -1542,49 +1579,48 @@ function setDashMetricsLoading(){
   ['dCostPurchase','dCostAd','dCostFixed','dCostTotal','dProfit'].forEach(id=>mcShimmer($(id)));
 }
 
-async function loadDash(){
+async function loadDash(force=false){
+  const view=++dashView;
+  dashExportData=null;
+  ['btnDashXlsx','btnDashPDF','btnDashAI'].forEach(id=>$(id).style.display='none');
   dashM=parseInt($('dashMonthSel').value);dashY=parseInt($('dashYearSel').value);
   const today=todayStr(),days=daysInMonth(dashY,dashM),dates=[];
   for(let d=1;d<=days;d++){const ds=`${dashY}-${pad(dashM)}-${pad(d)}`;if(ds<=today)dates.push(ds);}
   if(!dates.length){setDashMetricsLoading();$('dashLoading').style.display='';$('dashChart').style.display='none';if(dashChart){dashChart.destroy();dashChart=null;}$('dashLoading').textContent='Tháng này chưa có dữ liệu.';$('dashTable').innerHTML='';return;}
   const ym=dashM+'_'+dashY;
-  // Cache-first: nếu mọi nguồn đã có sẵn trong cache → hiển thị tức thì, bỏ qua màn "Đang tải" (chống nhấp nháy khi mở lại)
-  const warm=dates.every(d=>cGet(new URLSearchParams({action:'getOrders',date:d}).toString()))&&cGet(new URLSearchParams({action:'getCostsByMonth',yearMonth:ym}).toString())&&cGet(new URLSearchParams({action:'getFixedCosts',yearMonth:ym}).toString());
-  if(!warm){
-    setDashMetricsLoading();
-    $('dashLoading').style.display='';$('dashChart').style.display='none';
-    $('dashTable').innerHTML='<div class="dash-loading"><span class="sk"></span> Đang tải...</div>';
-    $('btnDashXlsx').style.display='none';$('btnDashPDF').style.display='none';
-  }
+  if(force===true)dates.forEach(cDel);
+  setDashMetricsLoading();
+  $('dashLoading').style.display='';
+  $('dashChart').style.display='none';
+  $('dashTable').innerHTML='';
   if(dashChart){dashChart.destroy();dashChart=null;}
   try{
     // All 3 data sources fire in parallel with smart caching + dedup
     const[orderResults,costResult,fixedResult]=await Promise.all([
       fetchRange(dates),
-      apiSmart({action:'getCostsByMonth',yearMonth:ym}).catch(()=>({ok:false,costs:[]})),
-      apiSmart({action:'getFixedCosts',yearMonth:ym}).catch(()=>({ok:false,rent:0,elec:0,water:0}))
+      apiSmart({action:'getCostsByMonth',yearMonth:ym},true),
+      apiSmart({action:'getFixedCosts',yearMonth:ym},true)
     ]);
-    dashExportData={results:orderResults,allCosts:costResult.costs||[],fixedResult,m:dashM,y:dashY};
-    await renderDash(orderResults,costResult.costs||[],fixedResult);
+    if(view!==dashView)return;
+    const days=new Set(dates);
+    const costs=costResult.costs.filter(c=>days.has(normDate(c.date)));
+    dashExportData={results:orderResults,allCosts:costs,fixedResult,m:dashM,y:dashY};
+    await renderDash(orderResults,costs,fixedResult,view);
+    if(view!==dashView)return;
     $('btnDashXlsx').style.display='';$('btnDashPDF').style.display='';$('btnDashAI').style.display=''; $('dashAIResult').style.display='none';
-    // Pre-fetch prev month silently for faster next navigation
-    if(dashM>1)prefetchMonth(dashY,dashM-1);
-    else prefetchMonth(dashY-1,12);
-  }catch(e){$('dashLoading').style.display='';$('dashChart').style.display='none';$('dashLoading').textContent='⚠️ Lỗi: '+e.message;}
-}
-
-function prefetchMonth(y,m){
-  const today=todayStr();const days=daysInMonth(y,m);
-  for(let d=1;d<=days;d++){
-    const date=`${y}-${pad(m)}-${pad(d)}`;if(date>today)break;
-    const k=new URLSearchParams({action:'getOrders',date}).toString();
-    if(!cGet(k))setTimeout(()=>apiSmart({action:'getOrders',date}).catch(()=>{}),d*50);
+  }catch(e){
+    if(view!==dashView)return;
+    $('dashLoading').style.display='';
+    $('dashChart').style.display='none';
+    $('dashLoading').textContent='⚠️ Không đủ dữ liệu. '+e.message;
+    $('dashTable').innerHTML='';
+    ['dCount','dCake','dTotal','dH1','dH2','dCostPurchase','dCostAd','dCostFixed','dCostTotal','dProfit'].forEach(id=>$(id).textContent='–');
   }
 }
 
 function buildCostsByDate(allCosts){const cbd={};allCosts.forEach(c=>{const dk=normDate(c.date);if(!dk)return;if(!cbd[dk])cbd[dk]={price:0,adCost:0};cbd[dk].price+=n(c.price);cbd[dk].adCost+=n(c.adCost);});return cbd;}
 
-async function renderDash(results,allCosts,fixedResult){
+async function renderDash(results,allCosts,fixedResult,view){
   let totalOrders=0,gCake=0,gShip=0,h1Rev=0,h2Rev=0;
   const labels=[],revVals=[],costVals=[],costsByDate=buildCostsByDate(allCosts);
   results.forEach(({date,orders})=>{
@@ -1617,6 +1653,7 @@ async function renderDash(results,allCosts,fixedResult){
   animateMetric(pEl,netProfit,fmt,600);
 
   await loadChartJS();
+  if(view!==dashView)return;
   const isDark=document.documentElement.getAttribute('data-theme')==='dark';
   const gc=isDark?'rgba(255,255,255,.07)':'rgba(0,0,0,.06)',tc=isDark?'#8fa04f':'#555';
 
@@ -1638,13 +1675,13 @@ async function renderDash(results,allCosts,fixedResult){
 
   const dayRows=results.filter(r=>r.orders.length||costsByDate[normDate(r.date)]);
   if(!dayRows.length){$('dashTable').innerHTML='<div class="dash-loading">Không có dữ liệu</div>';return;}
-  $('dashTable').innerHTML=`<div style="overflow-x:auto;-webkit-overflow-scrolling:touch"><table class="dash-tbl" style="min-width:500px"><colgroup><col style="width:90px"><col style="width:50px"><col style="width:130px"><col style="width:110px"><col style="width:110px"><col style="width:140px"></colgroup><thead><tr><th>Ngày</th><th>Đơn</th><th>DT bánh+PK ★</th><th>Nhập hàng</th><th>CP QC</th><th>Lợi nhuận ★</th></tr></thead><tbody>${dayRows.map(({date,orders})=>{
+  $('dashTable').innerHTML=`<div style="overflow-x:auto;-webkit-overflow-scrolling:touch"><table class="dash-tbl" style="min-width:500px"><colgroup><col style="width:90px"><col style="width:50px"><col style="width:130px"><col style="width:110px"><col style="width:110px"><col style="width:140px"></colgroup><thead><tr><th>Ngày</th><th>Đơn</th><th>DT bánh+cốt+PK ★</th><th>Nhập hàng</th><th>CP QC</th><th>Lợi nhuận ★</th></tr></thead><tbody>${dayRows.map(({date,orders})=>{
     const d=parseInt(date.split('-')[2]);
     const cake=orders.reduce((s,o)=>s+n(o.cakePrice)+n(o.cakeBasePrice)+n(o.accPrice),0);
     const dc=costsByDate[normDate(date)]||{price:0,adCost:0};
     const profit=cake-(dc.price+dc.adCost);
     return`<tr><td>${pad(d)}/${pad(dashM)}/${dashY}</td><td>${orders.length}</td><td>${fmt(cake)}</td><td>${dc.price?fmt(dc.price):'–'}</td><td>${dc.adCost?fmt(dc.adCost):'–'}</td><td style="${profit>=0?'color:#1A6B3A':'color:#A03020'};font-weight:600">${fmt(profit)}</td></tr>`;
-  }).join('')}<tr class="total-row"><td colspan="2"><b>TỔNG THÁNG</b></td><td><b>${fmt(gCake)}</b></td><td><b>${fmt(tP)}</b></td><td><b>${fmt(tA)}</b></td><td style="${netProfit>=0?'color:#1A6B3A':'color:#A03020'};font-weight:700"><b>${fmt(netProfit)}</b></td></tr></tbody></table></div><div style="font-size:11px;color:var(--cm);padding:7px 10px;background:var(--gold-pale);border-top:.5px solid var(--bd)">★ Lợi nhuận = DT bánh+PK – chi phí. Chi phí cố định tháng: <b>${fmt(totalFixed)}</b> đã tính vào tổng.</div>`;
+  }).join('')}<tr class="total-row"><td colspan="2"><b>TỔNG THÁNG</b></td><td><b>${fmt(gCake)}</b></td><td><b>${fmt(tP)}</b></td><td><b>${fmt(tA)}</b></td><td style="${netProfit>=0?'color:#1A6B3A':'color:#A03020'};font-weight:700"><b>${fmt(netProfit)}</b></td></tr></tbody></table></div><div style="font-size:11px;color:var(--cm);padding:7px 10px;background:var(--gold-pale);border-top:.5px solid var(--bd)">★ Lợi nhuận = DT bánh+cốt+PK – chi phí. Chi phí cố định tháng: <b>${fmt(totalFixed)}</b> đã tính vào tổng.</div>`;
 }
 
 function exportDashPDF(){toast('Đang mở chế độ in / lưu PDF...');setTimeout(()=>window.print(),500);}
@@ -1661,9 +1698,9 @@ async function exportDashExcel(){
   const gCake=results.reduce((s,r)=>s+r.orders.reduce((ss,o)=>ss+n(o.cakePrice)+n(o.cakeBasePrice)+n(o.accPrice),0),0);
   const gShip=results.reduce((s,r)=>s+r.orders.reduce((ss,o)=>ss+n(o.ship),0),0);
   const netProfit=gCake-tP-tA-totalFixed;
-  const metrics=[['DOANH THU','FF1F4E78'],['Tổng đơn',totalOrders],['DT bánh + PK',fmt(gCake)],['Tổng DT (gồm ship)',fmt(gCake+gShip)],[' ',''],['CHI PHÍ','FFB85C1A'],['Nhập hàng',fmt(tP)],['Quảng cáo',fmt(tA)],['Cố định',fmt(totalFixed)],['Tổng chi phí',fmt(tP+tA+totalFixed)],[' ',''],['LỢI NHUẬN RÒNG (★ = DT bánh+PK - CP)',fmt(netProfit)]];
-  let ri=2;metrics.forEach(([lbl,val])=>{const row=ws.getRow(ri);row.height=20;if(typeof val==='string'&&val===''&&lbl.trim()===''){ri++;return;}if(['DOANH THU','CHI PHÍ'].includes(lbl)||lbl.startsWith('LỢI NHUẬN')){ws.mergeCells(`A${ri}:F${ri}`);const c=row.getCell(1);c.value=lbl;c.font=xn(true,'FFFFFFFF',11);c.fill=xf(lbl==='CHI PHÍ'?'FFB85C1A':lbl.startsWith('LỢI')?'FF15803D':'FF1F4E78');c.alignment={horizontal:'center'};}else{row.getCell(1).value=lbl;row.getCell(1).font=xn(false,'FF333333');const vc=row.getCell(2);vc.value=val;vc.font=xn(true,lbl.includes('phí')||lbl.includes('Chi')?'FFC00000':'FF1a1a0e');}ri++;});
-  ri++;const dh=ws.getRow(ri);dh.height=20;['Ngày','Số đơn','DT bánh+PK','Nhập hàng','CP QC','Lợi nhuận'].forEach((h,i)=>{const c=dh.getCell(i+1);c.value=h;c.font=xn(false,'FFFFFFFF');c.fill=xf('FF4472C4');c.alignment={horizontal:'center'};});ri++;
+  const metrics=[['DOANH THU','FF1F4E78'],['Tổng đơn',totalOrders],['DT bánh + cốt + PK',gCake],['Tổng DT (gồm ship)',gCake+gShip],[' ',''],['CHI PHÍ','FFB85C1A'],['Nhập hàng',tP],['Quảng cáo',tA],['Cố định',totalFixed],['Tổng chi phí',tP+tA+totalFixed],[' ',''],['LỢI NHUẬN RÒNG',netProfit]];
+  let ri=2;metrics.forEach(([lbl,val])=>{const row=ws.getRow(ri);row.height=20;if(typeof val==='string'&&val===''&&lbl.trim()===''){ri++;return;}if(['DOANH THU','CHI PHÍ'].includes(lbl)){ws.mergeCells(`A${ri}:F${ri}`);const c=row.getCell(1);c.value=lbl;c.font=xn(true,'FFFFFFFF',11);c.fill=xf(lbl==='CHI PHÍ'?'FFB85C1A':lbl.startsWith('LỢI')?'FF15803D':'FF1F4E78');c.alignment={horizontal:'center'};}else{row.getCell(1).value=lbl;row.getCell(1).font=xn(false,'FF333333');const vc=row.getCell(2);vc.value=val;if(typeof val==='number'&&lbl!=='Tổng đơn')vc.numFmt='#,##0"đ"';vc.font=xn(true,lbl.includes('phí')||lbl.includes('Chi')?'FFC00000':'FF1a1a0e');}ri++;});
+  ri++;const dh=ws.getRow(ri);dh.height=20;['Ngày','Số đơn','DT bánh+cốt+PK','Nhập hàng','CP QC','Lợi nhuận'].forEach((h,i)=>{const c=dh.getCell(i+1);c.value=h;c.font=xn(false,'FFFFFFFF');c.fill=xf('FF4472C4');c.alignment={horizontal:'center'};});ri++;
   const costsByDate=buildCostsByDate(allCosts);
   results.filter(r=>r.orders.length||costsByDate[normDate(r.date)]).forEach(({date,orders})=>{
     const cake=orders.reduce((s,o)=>s+n(o.cakePrice)+n(o.cakeBasePrice)+n(o.accPrice),0);
@@ -1676,40 +1713,47 @@ async function exportDashExcel(){
 
 /* ── REPORT ── */
 function initReport(){if(!$('rptFrom').value){const d=new Date(),y=d.getFullYear(),m=d.getMonth()+1;$('rptFrom').value=`${y}-${pad(m)}-01`;$('rptTo').value=todayStr();}}
+function reportFixedTotal(){
+  return Object.values(reportMonthFixeds).reduce((sum,f)=>sum+n(f.rent)+n(f.elec)+n(f.water)+n(f.salary),0);
+}
 async function loadReport(){
   const from=$('rptFrom').value,to=$('rptTo').value;if(!from||!to){toast('Vui lòng chọn ngày!',true);return;}if(from>to){toast('Ngày bắt đầu phải ≤ ngày kết thúc!',true);return;}
   $('rptResult').innerHTML='<div class="dash-loading"><span class="sk"></span> Đang tải...</div>';$('btnRptXlsx').style.display='none';
-  const dates=genDates(from,to);const ymSet=new Set(dates.map(d=>dateToYM(d)));const yms=[...ymSet];
+  const view=++reportView;
   try{
+    const dates=genDates(from,to);
+    const yms=[...new Set(dates.map(dateToYM))];
+
     // All parallel with smart caching
     const allResults=await Promise.all([
       fetchRange(dates),
-      ...yms.map(ym=>apiSmart({action:'getCostsByMonth',yearMonth:ym}).catch(()=>({ok:false,costs:[]}))),
-      ...yms.map(ym=>apiSmart({action:'getFixedCosts',yearMonth:ym}).catch(()=>({ok:false,rent:0,elec:0,water:0})))
+      ...yms.map(ym=>apiSmart({action:'getCostsByMonth',yearMonth:ym},true)),
+      ...yms.map(ym=>apiSmart({action:'getFixedCosts',yearMonth:ym},true))
     ]);
+    if(view!==reportView)return;
     reportData=allResults[0];const costResults=allResults.slice(1,1+yms.length);const fixedResults=allResults.slice(1+yms.length);
     reportCosts=(costResults.flatMap(r=>r.costs||[])).filter(c=>{const d=normDate(c.date);return d>=from&&d<=to;});
     reportMonthFixeds={};yms.forEach((ym,i)=>{reportMonthFixeds[ym]=fixedResults[i];});
     renderReport(from,to);$('btnRptXlsx').style.display='';
-  }catch(e){$('rptResult').innerHTML=`<div class="dash-loading">⚠️ ${esc(e.message)}</div>`;}
+  }catch(e){if(view!==reportView)return;$('rptResult').innerHTML=`<div class="dash-loading">⚠️ ${esc(e.message)}</div>`;}
 }
 function renderReport(from,to){
   const costsByDate=buildCostsByDate(reportCosts);
   let gOrders=0,gCake=0,gShip=0;
   reportData.forEach(({orders})=>{gOrders+=orders.length;gCake+=orders.reduce((s,o)=>s+n(o.cakePrice)+n(o.cakeBasePrice)+n(o.accPrice),0);gShip+=orders.reduce((s,o)=>s+n(o.ship),0);});
   const totalGross=gCake+gShip,tP=reportCosts.reduce((s,c)=>s+n(c.price),0),tA=reportCosts.reduce((s,c)=>s+n(c.adCost),0);
-  const totalFixed=Object.values(reportMonthFixeds).reduce((s,f)=>s+(f&&f.ok?n(f.rent)+n(f.elec)+n(f.water)+n(f.salary):0),0);
+  const totalFixed=reportFixedTotal();
   const netProfit=gCake-tP-tA-totalFixed;
   const dayRows=reportData.filter(r=>r.orders.length||costsByDate[normDate(r.date)]);
   const dayTable=dayRows.map(({date,orders})=>{const[y,mo,d]=date.split('-');const cake=orders.reduce((s,o)=>s+n(o.cakePrice)+n(o.cakeBasePrice)+n(o.accPrice),0);const ship=orders.reduce((s,o)=>s+n(o.ship),0);const dc=costsByDate[normDate(date)]||{price:0,adCost:0};const profit=cake-(dc.price+dc.adCost);return`<tr><td>${d}/${mo}/${y}</td><td>${orders.length}</td><td>${fmt(cake)}</td><td style="color:var(--indigo)">${ship?fmt(ship):'–'}</td><td>${dc.price?fmt(dc.price):'–'}</td><td>${dc.adCost?fmt(dc.adCost):'–'}</td><td style="${profit>=0?'color:#1A6B3A':'color:#A03020'};font-weight:600">${fmt(profit)}</td></tr>`;}).join('');
-  const orderRows=reportData.map(({date,orders})=>{if(!orders.length)return'';const[y,mo,d]=date.split('-');const dC=orders.reduce((s,o)=>s+n(o.cakePrice)+n(o.cakeBasePrice)+n(o.accPrice),0),dS=orders.reduce((s,o)=>s+n(o.ship),0);return`<tr class="day-hdr-row"><td colspan="9">📅 ${d}/${mo}/${y} — ${orders.length} đơn</td></tr>`+orders.map((o,i)=>{const sum=n(o.cakePrice)+n(o.cakeBasePrice)+n(o.accPrice),tot=sum+n(o.ship);return`<tr><td>${i+1}</td><td>${esc(o.time)}</td><td>${esc(o.size)}</td><td>${fmt(o.cakePrice)}</td><td>${fmt(o.accPrice)}</td><td class="red">${fmt(sum)}</td><td>${fmt(o.ship)}</td><td class="red">${fmt(tot)}</td><td title="${esc(o.name)}">${esc(o.name)}</td></tr>`;}).join('')+`<tr class="day-sub-row"><td colspan="5" style="text-align:right">↳ Cộng:</td><td>${fmt(dC)}</td><td>${fmt(dS)}</td><td>${fmt(dC+dS)}</td><td></td></tr>`;}).join('');
+  const orderRows=reportData.map(({date,orders})=>{if(!orders.length)return'';const[y,mo,d]=date.split('-');const dC=orders.reduce((s,o)=>s+n(o.cakePrice)+n(o.cakeBasePrice)+n(o.accPrice),0),dS=orders.reduce((s,o)=>s+n(o.ship),0);return`<tr class="day-hdr-row"><td colspan="10">📅 ${d}/${mo}/${y} — ${orders.length} đơn</td></tr>`+orders.map((o,i)=>{const sum=n(o.cakePrice)+n(o.cakeBasePrice)+n(o.accPrice),tot=sum+n(o.ship);return`<tr><td>${i+1}</td><td>${esc(o.time)}</td><td>${esc(o.size)}</td><td>${fmt(o.cakePrice)}</td><td>${fmt(o.cakeBasePrice)}</td><td>${fmt(o.accPrice)}</td><td class="red">${fmt(sum)}</td><td>${fmt(o.ship)}</td><td class="red">${fmt(tot)}</td><td title="${esc(o.name)}">${esc(o.name)}</td></tr>`;}).join('')+`<tr class="day-sub-row"><td colspan="6" style="text-align:right">↳ Cộng:</td><td>${fmt(dC)}</td><td>${fmt(dS)}</td><td>${fmt(dC+dS)}</td><td></td></tr>`;}).join('');
   const costRows=reportCosts.length?reportCosts.map((c,i)=>{const d=normDate(c.date).split('-');return`<tr><td>${i+1}</td><td>${d[2]}/${d[1]}/${d[0]}</td><td>${esc(c.supplier)||'–'}</td><td>${esc(c.product)||'–'}</td><td class="red">${c.price?fmt(c.price):'–'}</td><td>${c.adCost?fmt(c.adCost):'–'}</td><td>${esc(c.note)||'–'}</td></tr>`;}).join(''):'<tr><td colspan="7" class="es">Không có chi phí nào</td></tr>';
   $('rptResult').innerHTML=`
   <div class="rpt-card">
     <h3><i class="ti ti-chart-pie"></i> Tổng kết ${from} → ${to}</h3>
     <div class="metrics" style="margin-bottom:0">
       <div class="mc"><div class="mc-lbl">Tổng đơn</div><div class="mc-val hl">${gOrders}</div></div>
-      <div class="mc"><div class="mc-lbl">DT bánh + PK ★</div><div class="mc-val hl">${fmt(gCake)}</div></div>
+      <div class="mc"><div class="mc-lbl">DT bánh + cốt + PK ★</div><div class="mc-val hl">${fmt(gCake)}</div></div>
       <div class="mc ship-card"><div class="mc-lbl">Phí ship thu</div><div class="mc-val" style="color:var(--indigo)">${fmt(gShip)}</div></div>
       <div class="mc cost-card"><div class="mc-lbl">Nhập hàng</div><div class="mc-val red">${fmt(tP)}</div></div>
       <div class="mc cost-card"><div class="mc-lbl">Chi phí QC</div><div class="mc-val red">${fmt(tA)}</div></div>
@@ -1722,20 +1766,20 @@ function renderReport(from,to){
     <div style="overflow-x:auto;-webkit-overflow-scrolling:touch">
     <table class="rpt-sum-tbl" style="min-width:500px">
       <colgroup><col style="width:88px"><col style="width:44px"><col style="width:115px"><col style="width:88px"><col style="width:100px"><col style="width:100px"><col style="width:125px"></colgroup>
-      <thead><tr><th>Ngày</th><th>Đơn</th><th>DT bánh+PK ★</th><th>Phí ship</th><th>Nhập hàng</th><th>CP QC</th><th>Lợi nhuận ★</th></tr></thead>
+      <thead><tr><th>Ngày</th><th>Đơn</th><th>DT bánh+cốt+PK ★</th><th>Phí ship</th><th>Nhập hàng</th><th>CP QC</th><th>Lợi nhuận ★</th></tr></thead>
       <tbody>${dayTable}</tbody>
       <tfoot><tr class="total-row"><td colspan="2"><b>TỔNG</b></td><td><b>${fmt(gCake)}</b></td><td style="color:var(--indigo)"><b>${fmt(gShip)}</b></td><td><b>${fmt(tP)}</b></td><td><b>${fmt(tA)}</b></td><td style="${netProfit>=0?'color:#1A6B3A':'color:#A03020'};font-weight:700"><b>${fmt(netProfit)}</b></td></tr></tfoot>
     </table></div>
-    <div style="font-size:11px;color:var(--cm);margin-top:7px;padding:6px 10px;background:var(--gold-pale);border-radius:6px">★ Lợi nhuận = DT bánh+PK – chi phí${totalFixed>0?` | Chi phí cố định đã trừ: <b>${fmt(totalFixed)}</b>`:''}</div>
+    <div style="font-size:11px;color:var(--cm);margin-top:7px;padding:6px 10px;background:var(--gold-pale);border-radius:6px">★ Lợi nhuận = DT bánh+cốt+PK – chi phí${totalFixed>0?` | Chi phí cố định trọn tháng đã trừ: <b>${fmt(totalFixed)}</b>`:''}</div>
   </div>
   <div class="rpt-card">
     <h3><i class="ti ti-clipboard-list"></i> Chi tiết đơn hàng</h3>
     <div class="tw" style="border:none;box-shadow:none">
     <table style="min-width:700px">
-      <colgroup><col style="width:36px"><col style="width:58px"><col style="width:72px"><col style="width:84px"><col style="width:84px"><col style="width:96px"><col style="width:72px"><col style="width:96px"><col style="width:105px"></colgroup>
-      <thead><tr><th>STT</th><th>Giờ</th><th>Size</th><th>Giá bánh</th><th>Giá PK</th><th>Tổng bánh+PK</th><th>Ship</th><th>Tổng cộng</th><th>Tên khách</th></tr></thead>
-      <tbody>${gOrders?orderRows:'<tr><td colspan="9" class="es">Không có đơn nào</td></tr>'}</tbody>
-      <tfoot><tr class="grand-row"><td colspan="5" style="text-align:right;font-weight:700">TỔNG</td><td>${fmt(gCake)}</td><td>${fmt(gShip)}</td><td>${fmt(totalGross)}</td><td></td></tr></tfoot>
+      <colgroup><col style="width:36px"><col style="width:58px"><col style="width:72px"><col style="width:84px"><col style="width:84px"><col style="width:84px"><col style="width:96px"><col style="width:72px"><col style="width:96px"><col style="width:105px"></colgroup>
+      <thead><tr><th>STT</th><th>Giờ</th><th>Size</th><th>Giá bánh</th><th>Giá cốt</th><th>Giá PK</th><th>Bánh + cốt + PK</th><th>Ship</th><th>Tổng cộng</th><th>Tên khách</th></tr></thead>
+      <tbody>${gOrders?orderRows:'<tr><td colspan="10" class="es">Không có đơn nào</td></tr>'}</tbody>
+      <tfoot><tr class="grand-row"><td colspan="6" style="text-align:right;font-weight:700">TỔNG</td><td>${fmt(gCake)}</td><td>${fmt(gShip)}</td><td>${fmt(totalGross)}</td><td></td></tr></tfoot>
     </table></div>
   </div>
   <div class="rpt-card">
@@ -1758,13 +1802,13 @@ async function exportReportExcel(){
     ws1.mergeCells('A1:G1');const t1h=ws1.getRow(1).getCell(1);t1h.value=`Báo cáo tổng hợp Toulouse – ${from} → ${to}`;t1h.font=xn(true,'FFFFFFFF',13);t1h.fill=xf('FF1F4E78');t1h.alignment={horizontal:'center'};ws1.getRow(1).height=28;
     const costsByDate=buildCostsByDate(reportCosts);let gOrders2=0,gCake2=0,gShip2=0;reportData.forEach(({orders})=>{gOrders2+=orders.length;gCake2+=orders.reduce((s,o)=>s+n(o.cakePrice)+n(o.cakeBasePrice)+n(o.accPrice),0);gShip2+=orders.reduce((s,o)=>s+n(o.ship),0);});
     const tP2=reportCosts.reduce((s,c)=>s+n(c.price),0),tA2=reportCosts.reduce((s,c)=>s+n(c.adCost),0);
-    const totalFixed2=Object.values(reportMonthFixeds).reduce((s,f)=>s+(f&&f.ok?n(f.rent)+n(f.elec)+n(f.water):0),0);
+    const totalFixed2=reportFixedTotal();
     const netProfit2=gCake2-tP2-tA2-totalFixed2;
-    let ri=2;[['Tổng đơn',gOrders2],['DT bánh+PK (★ dùng tính LN)',gCake2],['Phí ship thu',gShip2],['Tổng nhập hàng',tP2],['Chi phí QC',tA2],['Chi phí cố định',totalFixed2],['Tổng chi phí',tP2+tA2+totalFixed2],['Lợi nhuận ròng ★',netProfit2]].forEach(([lbl,val])=>{const row=ws1.getRow(ri);row.height=20;row.getCell(1).value=lbl;row.getCell(1).font=xn(false,'FF333333');const vc=row.getCell(2);vc.value=val;vc.font=xn(true,lbl.startsWith('Lợi')?(netProfit2>=0?'FF15803D':'FFC00000'):lbl.includes('phí')||lbl.includes('nhập')?'FFC00000':lbl.includes('ship')?'FF5B5EA6':'FF1a1a0e');if(lbl.startsWith('Lợi'))vc.fill=xf(netProfit2>=0?'FFD1FAE5':'FFFCE8E6');ri++;});
-    ri++;const dh=ws1.getRow(ri);dh.height=20;['Ngày','Số đơn','DT bánh+PK','Phí ship','Nhập hàng','CP QC','Lợi nhuận'].forEach((h,i)=>{const c=dh.getCell(i+1);c.value=h;c.font=xn(false,'FFFFFFFF');c.fill=xf('FF4472C4');});ri++;
+    let ri=2;[['Tổng đơn',gOrders2],['DT bánh+cốt+PK (★ dùng tính LN)',gCake2],['Phí ship thu',gShip2],['Tổng nhập hàng',tP2],['Chi phí QC',tA2],['Chi phí cố định',totalFixed2],['Tổng chi phí',tP2+tA2+totalFixed2],['Lợi nhuận ròng ★',netProfit2]].forEach(([lbl,val])=>{const row=ws1.getRow(ri);row.height=20;row.getCell(1).value=lbl;row.getCell(1).font=xn(false,'FF333333');const vc=row.getCell(2);vc.value=val;vc.font=xn(true,lbl.startsWith('Lợi')?(netProfit2>=0?'FF15803D':'FFC00000'):lbl.includes('phí')||lbl.includes('nhập')?'FFC00000':lbl.includes('ship')?'FF5B5EA6':'FF1a1a0e');if(lbl.startsWith('Lợi'))vc.fill=xf(netProfit2>=0?'FFD1FAE5':'FFFCE8E6');ri++;});
+    ri++;const dh=ws1.getRow(ri);dh.height=20;['Ngày','Số đơn','DT bánh+cốt+PK','Phí ship','Nhập hàng','CP QC','Lợi nhuận'].forEach((h,i)=>{const c=dh.getCell(i+1);c.value=h;c.font=xn(false,'FFFFFFFF');c.fill=xf('FF4472C4');});ri++;
     reportData.filter(r=>r.orders.length||costsByDate[normDate(r.date)]).forEach(({date,orders})=>{const cake_=orders.reduce((s,o)=>s+n(o.cakePrice)+n(o.cakeBasePrice)+n(o.accPrice),0),ship_=orders.reduce((s,o)=>s+n(o.ship),0),dc=costsByDate[normDate(date)]||{price:0,adCost:0},profit_=cake_-(dc.price+dc.adCost);const row=ws1.getRow(ri);row.height=17;[date,orders.length,cake_,ship_||0,dc.price||0,dc.adCost||0,profit_].forEach((v,i)=>{const c=row.getCell(i+1);c.value=v;c.font=xn(false,i===6?(profit_>=0?'FF15803D':'FFC00000'):i===3?'FF5B5EA6':'FF000000');c.fill=xf('FFFFFFFF');if(i===6)c.font.bold=true;});ri++;});
     const tRow=ws1.getRow(ri);[`TỔNG`,'',gCake2,gShip2,tP2,tA2,netProfit2].forEach((v,i)=>{const c=tRow.getCell(i+1);c.value=v;c.font=xn(true,i===3?'FF5B5EA6':'FFC00000',11);c.fill=xf('FFC6E0B4');});
-    const ws2=wb.addWorksheet('Chi tiết đơn');ws2.columns=[{width:6},{width:12},{width:10},{width:12},{width:13},{width:13},{width:16},{width:13},{width:17},{width:18}];ws2.mergeCells('A1:J1');const t2h=ws2.getRow(1).getCell(1);t2h.value=`Chi tiết đơn hàng – ${from} → ${to}`;t2h.font=xn(true,'FFFFFFFF',12);t2h.fill=xf('FF1F4E78');t2h.alignment={horizontal:'center'};ws2.getRow(1).height=24;['STT','Ngày','Giờ','Size','Giá bánh','Giá PK','Tổng bánh+PK','Ship','Tổng cộng','Tên khách'].forEach((h,i)=>{const c=ws2.getRow(2).getCell(i+1);c.value=h;c.font=xn(false,'FFFFFFFF');c.fill=xf('FF4472C4');});ws2.getRow(2).height=18;let ri2=3;reportData.forEach(({date,orders})=>{if(!orders.length)return;const[y,mo,d]=date.split('-');orders.forEach((o,i)=>{const sum=n(o.cakePrice)+n(o.cakeBasePrice)+n(o.accPrice),tot=sum+n(o.ship);const row=ws2.getRow(ri2);row.height=16;[i+1,`${d}/${mo}/${y}`,o.time,o.size,n(o.cakePrice),n(o.accPrice),sum,n(o.ship),tot,o.name].forEach((v,ci)=>{const c=row.getCell(ci+1);c.value=v;c.font=xn(false,(ci===6||ci===8)?'FFC00000':'FF000000');c.fill=xf('FFFFFFFF');});ri2++;});});
+    const ws2=wb.addWorksheet('Chi tiết đơn');ws2.columns=[{width:6},{width:12},{width:10},{width:12},{width:13},{width:13},{width:13},{width:16},{width:13},{width:17},{width:18}];ws2.mergeCells('A1:K1');const t2h=ws2.getRow(1).getCell(1);t2h.value=`Chi tiết đơn hàng – ${from} → ${to}`;t2h.font=xn(true,'FFFFFFFF',12);t2h.fill=xf('FF1F4E78');t2h.alignment={horizontal:'center'};ws2.getRow(1).height=24;['STT','Ngày','Giờ','Size','Giá bánh','Giá cốt','Giá PK','Bánh + cốt + PK','Ship','Tổng cộng','Tên khách'].forEach((h,i)=>{const c=ws2.getRow(2).getCell(i+1);c.value=h;c.font=xn(false,'FFFFFFFF');c.fill=xf('FF4472C4');});ws2.getRow(2).height=18;let ri2=3;reportData.forEach(({date,orders})=>{if(!orders.length)return;const[y,mo,d]=date.split('-');orders.forEach((o,i)=>{const sum=n(o.cakePrice)+n(o.cakeBasePrice)+n(o.accPrice),tot=sum+n(o.ship);const row=ws2.getRow(ri2);row.height=16;[i+1,`${d}/${mo}/${y}`,o.time,o.size,n(o.cakePrice),n(o.cakeBasePrice),n(o.accPrice),sum,n(o.ship),tot,o.name].forEach((v,ci)=>{const c=row.getCell(ci+1);c.value=v;c.font=xn(false,(ci===7||ci===9)?'FFC00000':'FF000000');c.fill=xf('FFFFFFFF');});ri2++;});});
     const ws3=wb.addWorksheet('Chi tiết chi phí');ws3.columns=[{width:6},{width:12},{width:18},{width:22},{width:14},{width:14},{width:22}];ws3.mergeCells('A1:G1');const t3h=ws3.getRow(1).getCell(1);t3h.value=`Chi tiết chi phí – ${from} → ${to}`;t3h.font=xn(true,'FFFFFFFF',12);t3h.fill=xf('FFB85C1A');t3h.alignment={horizontal:'center'};ws3.getRow(1).height=24;['STT','Ngày','Đơn vị nhập','Tên sản phẩm','Giá nhập','CP QC','Ghi chú'].forEach((h,i)=>{const c=ws3.getRow(2).getCell(i+1);c.value=h;c.font=xn(false,'FFFFFFFF');c.fill=xf('FFB85C1A');});ws3.getRow(2).height=18;reportCosts.forEach((c,i)=>{const d=normDate(c.date).split('-');const row=ws3.getRow(i+3);row.height=16;[i+1,d[2]+'/'+d[1]+'/'+d[0],c.supplier,c.product,n(c.price),n(c.adCost),c.note].forEach((v,ci)=>{const cc=row.getCell(ci+1);cc.value=v;cc.font=xn(false,(ci===4||ci===5)?'FFC00000':'FF000000');cc.fill=xf('FFFFFFFF');});});
     const buf=await wb.xlsx.writeBuffer();const blob=new Blob([buf],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=`Toulouse_BaoCao_${from}_${to}.xlsx`;a.click();URL.revokeObjectURL(url);toast('✓ Đã xuất báo cáo (3 sheets)');
   }catch(e){toast('Lỗi: '+e.message,true);}
@@ -1786,7 +1830,31 @@ function clearCSKH(){if(!confirm('Xóa toàn bộ lịch sử cuộc trò chuy�
 function initClock(){if(!$('liveTime'))return;updateClock();setInterval(updateClock,1000);}
 function updateClock(){const el=$('liveTime');if(!el)return;const now=new Date();el.innerHTML=`${pad(now.getHours())}<span class="now-colon">:</span>${pad(now.getMinutes())}<span class="now-sec">${pad(now.getSeconds())}</span>`;}
 
-$('selDate').addEventListener('change',()=>{cancelEdit();if(currentTab==='orders')render();else if(currentTab==='costs')renderCosts();});
+let selectedDate=todayStr();
+$('selDate').addEventListener('change',()=>{
+  const next=$('selDate').value;
+  if(!next||next===selectedDate){$('selDate').value=selectedDate;return;}
+  const newMonth=dateToYM(next)!==dateToYM(selectedDate);
+  const dirty=costImages.length||editCostId!==null||editId!==null||
+    [...document.querySelectorAll('#costBody input:not([type=file]),#costBody textarea,#fbody input,#fbody textarea')].some(el=>el.value.trim());
+  if((dirty||(newMonth&&fixedDirty))&&!confirm('Đổi ngày sẽ bỏ nội dung chưa lưu. Tiếp tục?')){
+    $('selDate').value=selectedDate;
+    return;
+  }
+  selectedDate=next;
+  orderView++;costView++;
+  if(newMonth){fixedDirty=false;fixedView++;}
+  cancelEdit();
+  cancelCostEdit();
+  if(currentTab==='orders')render();
+  if(currentTab==='costs')renderCosts();
+});
+['rptFrom','rptTo'].forEach(id=>$(id).addEventListener('change',()=>{
+  reportView++;
+  reportData=[];
+  $('btnRptXlsx').style.display='none';
+  $('rptResult').innerHTML='';
+}));
 
 /* ── CRM LOGIC ── */
 let crmData = [];
@@ -2007,25 +2075,9 @@ async function analyzeDashboardAI() {
 (async function(){
   $('selDate').value=todayStr();
   initDashSelects();initClock();
-  const date=$('selDate').value;
-  const oKey=new URLSearchParams({action:'getOrders',date}).toString();
-  const cachedOrders=cGet(oKey);
-  if(cachedOrders){currentOrders=cachedOrders.orders||[];renderTable();updateMetrics(currentOrders);}
-  else{setMetricsLoading();$('tbody').innerHTML=tblShimmer(16);}
+  selectedDate=$('selDate').value;
   updateFormLock();
-  try{
-    const r=await api({action:'getDay',date});
-    if(r.ok){
-      const ttl=smartTTL({date});
-      cSet(oKey,{ok:true,orders:r.orders},ttl);
-      cSet(new URLSearchParams({action:'getCosts',date}).toString(),{ok:true,costs:r.costs},ttl);
-      currentOrders=r.orders;renderTable();updateMetrics(currentOrders);
-    }else{await render();}
-  }catch(e){if(!cachedOrders)await render();}
-  updateFormLock();
-
-  // Start background prefetch of current month after app is ready
-  bgPrefetch();
+  await render();
   // Nạp sẵn thư viện biểu đồ lúc rảnh → Dashboard mở ra là vẽ ngay, không chờ tải Chart.js
   if('requestIdleCallback' in window)requestIdleCallback(()=>loadChartJS().catch(()=>{}),{timeout:6000});
   else setTimeout(()=>loadChartJS().catch(()=>{}),4000);
